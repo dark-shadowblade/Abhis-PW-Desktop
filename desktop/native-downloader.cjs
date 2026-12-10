@@ -99,12 +99,20 @@ async function downloadVideo({ source, target, checkpointDir, itemKey = '', cont
   }
 
   const handle = await fs.promises.open(partFile, 'a+');
+  let checkpointChain = Promise.resolve();
+  const persist = () => {
+    const snapshot = positions.slice();
+    checkpointChain = checkpointChain.then(() => saveCheckpoint(checkpointFile, {
+      fingerprint: key, total, chunkSize: CHUNK_SIZE, positions: snapshot
+    }));
+    return checkpointChain;
+  };
   try {
     const stat = await handle.stat();
     if (stat.size !== total) {
       await handle.truncate(total);
       positions = Array.from({ length: count }, (_, index) => index * CHUNK_SIZE);
-      await saveCheckpoint(checkpointFile, { fingerprint: key, total, chunkSize: CHUNK_SIZE, positions });
+      await persist();
     }
     onProgress(completedBytes(positions), total);
 
@@ -126,17 +134,32 @@ async function downloadVideo({ source, target, checkpointDir, itemKey = '', cont
           if (part.start !== cursor || part.end > chunkEnd || part.bytes.length === 0) {
             throw new Error('CDN returned a non-contiguous byte range');
           }
-          await handle.write(part.bytes, 0, part.bytes.length, part.start);
+          let written = 0;
+          while (written < part.bytes.length) {
+            const result = await handle.write(part.bytes, written, part.bytes.length - written, part.start + written);
+            if (!result.bytesWritten) throw new Error('Could not write video chunk to disk');
+            written += result.bytesWritten;
+          }
           await handle.sync();
           cursor = part.end + 1;
           positions[index] = cursor;
-          await saveCheckpoint(checkpointFile, { fingerprint: key, total, chunkSize: CHUNK_SIZE, positions });
+          await persist();
           onProgress(completedBytes(positions), total);
         }
       }
     };
-    await Promise.all(Array.from({ length: WORKERS }, worker));
-    if (completedBytes(positions) !== total) throw new Error('Download incomplete');
+    try {
+      await Promise.all(Array.from({ length: WORKERS }, worker));
+      await checkpointChain;
+      if (completedBytes(positions) !== total) throw new Error('Download incomplete');
+    } catch (error) {
+      if (control.cancelled) {
+        await fs.promises.rm(partFile, { force: true });
+        await fs.promises.rm(checkpointFile, { force: true });
+        await fs.promises.rm(checkpointFile + '.tmp', { force: true });
+      }
+      throw error;
+    }
   } finally {
     await handle.close();
   }
