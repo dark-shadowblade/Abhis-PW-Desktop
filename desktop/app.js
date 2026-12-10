@@ -144,7 +144,39 @@ function cat(){return ({videos:'Lectures',notes:'Notes',DppNotes:'DPP',DppVideos
 function itemKey(x){return [S.batch?.id,S.subject?.id,S.chapter?.id,x.id].join(':')}
 function renderContents(){$('contentsList').innerHTML=S.contents.length?S.contents.map((x,i)=>{const video=S.type==='videos'||S.type==='DppVideos';const done=S.downloads.some(d=>d.itemKey===itemKey(x));return '<div class="item"><span class="itemIcon">'+(video?'▶':'PDF')+'</span><span class="itemMain"><b>'+esc(x.title)+'</b><small>'+(video?'Video lecture':cat())+(done?' · Downloaded':'')+'</small></span><button class="soft" data-download="'+i+'">↓</button><button class="openItem" data-open="'+i+'">'+(video?'Play':'Open PDF')+'</button></div>'}).join(''):'<div class="empty">No learning material found for this category.</div>';document.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>{const x=S.contents[+e.dataset.open];if(S.type==='videos'||S.type==='DppVideos')playLecture(+e.dataset.open);else openResource(x)});document.querySelectorAll('[data-download]').forEach(e=>e.onclick=()=>downloadItem(S.contents[+e.dataset.download]))}
 async function getDetail(x){return await api('/batch/'+S.batch.id+'/subject/'+enc(S.subject.id)+'/chapter/'+enc(S.chapter.id)+'/content/'+enc(x.id))}
-async function playLecture(index){const x=S.contents[index];if(!x)return;const request=++S.playRequest;S.current=index;S.stream='';S.resourceRequest++;localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));setScreen('player');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';$('video').pause();$('video').removeAttribute('src');$('video').load();$('video').classList.remove('hidden');$('playerPlaceholder').classList.remove('hidden');$('playerResources').innerHTML='<p>Finding linked notes and DPP…</p>';try{const d=await getDetail(x);if(request!==S.playRequest||S.contents[S.current]?.id!==x.id)return;const stream=findUrl(d);if(!stream)throw Error('No video stream URL returned by the API');S.stream=stream;$('video').src='/video?url='+enc(stream);$('video').load();$('video').playbackRate=Number($('playbackSpeed').value||1);$('playerPlaceholder').classList.add('hidden');$('playerStatus').textContent='Ready';const savedProgress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}');const resumeAt=Number(savedProgress[itemKey(x)]||0);if(resumeAt>5)$('video').currentTime=resumeAt;$('video').play().catch(()=>{});loadLectureResources(request)}catch(e){if(request!==S.playRequest)return;$('playerStatus').textContent=e.message;toast(e.message)}renderPlayerQueue()}
+async function playLecture(index){
+ const x=S.contents[index];if(!x)return;
+ const request=++S.playRequest;S.current=index;S.stream='';S.resourceRequest++;
+ localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));
+ setScreen('player');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';
+ $('video').pause();$('video').removeAttribute('src');$('video').load();$('video').classList.remove('hidden');$('playerPlaceholder').classList.remove('hidden');$('playerResources').innerHTML='<p>Finding linked notes and DPP…</p>';
+ try{
+  if(!S.downloadsLoaded)await refreshDownloads();
+  if(request!==S.playRequest)return;
+  const local=S.downloads.find(d=>d.itemKey===itemKey(x)&&d.video&&d.path);
+  let source;
+  if(local){
+   source=await window.studyDownloads.localUrl(local.path);
+   $('playerStatus').textContent='Playing downloaded copy';
+  }else{
+   const d=await getDetail(x);
+   if(request!==S.playRequest||S.contents[S.current]?.id!==x.id)return;
+   const stream=findUrl(d);
+   if(!stream)throw Error('No video stream URL returned by the API');
+   S.stream=stream;source='/video?url='+enc(stream);
+  }
+  if(request!==S.playRequest)return;
+  $('video').src=source;$('video').load();$('video').playbackRate=Number($('playbackSpeed').value||1);
+  $('playerPlaceholder').classList.add('hidden');
+  if(!local)$('playerStatus').textContent='Ready';
+  const savedProgress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}');
+  const resumeAt=Number(savedProgress[itemKey(x)]||0);
+  if(resumeAt>5)$('video').currentTime=resumeAt;
+  $('video').play().catch(()=>{});
+  loadLectureResources(request);
+ }catch(e){if(request!==S.playRequest)return;$('playerStatus').textContent=e.message;toast(e.message)}
+ renderPlayerQueue()
+}
 function lectureNumber(title){
  let m=String(title||'').match(/\b(?:lecture|lec)\s*0*(\d+)/i);
  if(m)return Number(m[1]);
@@ -176,12 +208,13 @@ async function loadLectureResources(playRequest=S.playRequest){
  }catch(e){if(current())$('playerResources').innerHTML='<p>Could not load linked resources: '+esc(e.message)+'</p>'}
 }
 function openResource(x){
+ const resourceId=ident(x);
+ const key=[S.batch?.id,S.subject?.id,S.chapter?.id,resourceId].join(':');
+ const local=S.downloads.find(d=>d.itemKey===key&&!d.video&&d.path);
+ if(local){window.studyDownloads?.open(local.path);return}
  const u=x.raw?.baseUrl||findUrl(x);
  if(!u)return toast('No PDF URL found');
- // Open external resource URLs in the system browser in Electron; on Pages
- // this falls back to a normal browser tab.
- if(window.studyDownloads)window.open(u,'_blank','noopener');
- else window.open(u,'_blank','noopener');
+ window.open(u,'_blank','noopener');
 }
 function renderPlayerQueue(){const x=S.contents[S.current];$('prevVideo').disabled=S.current>=S.contents.length-1;$('nextVideo').disabled=S.current<=0;$('playerPosition').textContent=(S.current+1)+' / '+S.contents.length;$('queueTitle').textContent=S.chapter?.title||'Lectures';$('playerQueue').innerHTML=S.contents.map((v,i)=>'<div class="lecture '+(i===S.current?'selected':'')+'" data-q="'+i+'"><span class="lectureNo">'+(i+1)+'</span><span><b>'+esc(v.title)+'</b><small>'+((i===S.current)?'Now playing':'Video lecture')+'</small></span></div>').join('');document.querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>playLecture(+e.dataset.q))}
 async function downloadItem(x,categoryOverride='',videoOverride=null){const video=videoOverride===null?(S.type==='videos'||S.type==='DppVideos'):videoOverride;const category=categoryOverride||cat();let source=x.raw?.baseUrl||findUrl(x);try{if(video){const d=await getDetail(x);source=findUrl(d)}if(!source)throw Error('No download URL found');const filename=(x.title||'Study material').replace(/[\\/:*?"<>|]/g,'_')+(video?'.mp4':'.pdf');const cleanFolder=s=>String(s||'Unknown').replace(/[\\\\/:*?\"<>|]/g,'_').replace(/[. ]+$/g,'').trim()||'Unknown';const folderPath=[S.batch?.name||'Batch',S.subject?.title||'Subject',S.chapter?.title||'Chapter',category].map(cleanFolder).join('/');const task={id:Date.now()+Math.random(),title:x.title,category,filename,source,video,itemKey:itemKey(x),folderPath,status:'Queued',progress:0};S.queue.push(task);saveQueue();renderQueue();processQueue()}catch(e){toast(e.message)}}
@@ -218,7 +251,7 @@ function onDownloadDone(data){
   task.status='Completed';task.progress=100;task.bytes=data.received||data.total||0;task.completed=Date.now();task.savedPath=data.path||'';
   S.downloads.unshift(task);toast('Downloaded: '+task.title);
  }else{task.status='Failed';toast('Download failed: '+task.title+' ('+(data.error||data.state)+')')}
- saveQueue();renderQueue();renderDownloads();processQueue();
+ saveQueue();renderQueue();refreshDownloads();processQueue();
 }
 function renderQueue(){
  $('queueList').innerHTML=S.queue.length?S.queue.map(t=>{
@@ -230,7 +263,20 @@ function renderQueue(){
  document.querySelectorAll('[data-qresume]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qresume;const result=await window.studyDownloads?.resume(id);if(result?.ok){const t=S.queue.find(x=>String(x.id)===id);if(t)t.status='Downloading';saveQueue();renderQueue()}});
  const activeCount=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status)).length;$('downloadCount').textContent=activeCount+' active · '+S.queue.length+' total';
 }
-function renderDownloads(){$('downloadHistory').innerHTML=S.downloads.length?S.downloads.map(d=>'<div class="item"><span class="itemIcon">'+(d.video?'▶':'PDF')+'</span><span class="itemMain"><b>'+esc(d.title)+'</b><small>'+esc(d.category)+' · '+(d.bytes?Math.round(d.bytes/1048576)+' MB':'Saved')+'</small></span><button class="soft" data-redownload="'+esc(d.id)+'">Download again</button></div>').join(''):'<div class="empty">No completed downloads recorded yet. Desktop downloads are saved in your Downloads/Mine Study folder.</div>';document.querySelectorAll('[data-redownload]').forEach(e=>{const d=S.downloads.find(x=>String(x.id)===e.dataset.redownload);e.onclick=()=>{S.queue.push({...d,id:Date.now()+Math.random(),status:'Queued',progress:0,received:0,total:0});saveQueue();renderQueue();processQueue()}})}
+async function refreshDownloads(){
+ if(!window.studyDownloads)return;
+ try{S.downloads=await window.studyDownloads.list();S.downloadsLoaded=true;saveQueue();renderDownloads()}
+ catch(e){toast('Could not read downloads: '+e.message)}
+}
+function renderDownloads(){
+ const filter=$('downloadFilter')?.value||'All';
+ const visible=filter==='All'?S.downloads:S.downloads.filter(d=>d.category===filter);
+ const total=S.downloads.reduce((n,d)=>n+Number(d.bytes||0),0);
+ $('downloadStorage').textContent=S.downloads.length+' files · '+(total/1048576).toFixed(1)+' MB';
+ $('downloadHistory').innerHTML=visible.length?visible.map((d,i)=>'<div class="item"><span class="itemIcon">'+(d.video?'▶':'PDF')+'</span><span class="itemMain"><b>'+esc(d.title||d.filename)+'</b><small>'+esc(d.category||'Downloads')+' · '+(d.bytes?Math.round(d.bytes/1048576)+' MB':'Saved')+' · '+esc(d.folderPath||'Mine Study')+'</small></span><button class="soft" data-dopen="'+i+'">Open</button><button class="soft" data-ddelete="'+i+'">Delete</button></div>').join(''):'<div class="empty">No '+(filter==='All'?'':esc(filter.toLowerCase())+' ')+'downloads found on this device.</div>';
+ document.querySelectorAll('[data-dopen]').forEach(e=>e.onclick=()=>{const d=visible[+e.dataset.dopen];if(d.video&&S.screen==='player')return;window.studyDownloads?.open(d.path)});
+ document.querySelectorAll('[data-ddelete]').forEach(e=>e.onclick=async()=>{const d=visible[+e.dataset.ddelete];if(!confirm('Permanently delete "'+(d.title||d.filename)+'"?'))return;const result=await window.studyDownloads?.delete(d.path);if(result?.ok){S.downloads=S.downloads.filter(x=>x.path!==d.path);saveQueue();renderDownloads();toast('Downloaded file deleted')}else toast(result?.error||'Could not delete file')});
+}
 function renderMyBatches(){$('myBatchList').innerHTML=S.saved.length?S.saved.map(b=>batchCard(b)).join(''):'<div class="empty">No saved batches. Find one in All batches.</div>';bindBatchCards()}
 async function resumeLastStudy(){const last=JSON.parse(localStorage.getItem('abhi_pw_last_lesson')||'null');if(!last)return;try{S.batch=last.batch;localStorage.setItem('abhi_pw_active_batch',JSON.stringify(S.batch));await loadSubjects();const sub=S.subjects.find(x=>x.id===last.subject.id);if(!sub)throw Error('Saved subject is no longer available');await openSubject(sub);const ch=S.chapters.find(x=>x.id===last.chapter.id);if(!ch)throw Error('Saved chapter is no longer available');await openChapter(ch,last.type||'videos');const index=S.contents.findIndex(x=>x.id===last.itemId);if(index<0)throw Error('Saved lecture is no longer available');await playLecture(index)}catch(e){toast('Could not resume: '+e.message)}}
 function back(){if(S.screen==='player')setScreen('contents');else if(S.screen==='contents')setScreen('chapters');else if(S.screen==='chapters')setScreen('subjects');else setScreen('home')}
@@ -274,8 +320,8 @@ $('volumeBar').oninput=e=>{video.volume=Number(e.target.value);video.muted=video
 $('muteToggle').onclick=()=>{video.muted=!video.muted;syncPlayerUI()};
 $('fullScreen').onclick=()=>{if(!document.fullscreenElement)playerBox.requestFullscreen?.();else document.exitFullscreen?.()};
 syncPlayerUI();
-$('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(x)downloadItem(x)};$('clearQueue').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const tasks=[...S.queue];const results=await Promise.all(tasks.map(async t=>{if(t.status==='Queued'||String(t.status).startsWith('Failed'))return {id:String(t.id),ok:true};try{return {id:String(t.id),...(await window.studyDownloads?.cancel(String(t.id))||{ok:false})}}catch{return {id:String(t.id),ok:false}}}));const cleared=new Set(results.filter(x=>x.ok).map(x=>x.id));S.queue=S.queue.filter(t=>!cleared.has(String(t.id)));S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=renderDownloads;$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};$('clearHistory').onclick=()=>{S.downloads=[];saveQueue();renderDownloads()};
+$('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(x)downloadItem(x)};$('clearQueue').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const tasks=[...S.queue];const results=await Promise.all(tasks.map(async t=>{if(t.status==='Queued'||String(t.status).startsWith('Failed'))return {id:String(t.id),ok:true};try{return {id:String(t.id),...(await window.studyDownloads?.cancel(String(t.id))||{ok:false})}}catch{return {id:String(t.id),ok:false}}}));const cleared=new Set(results.filter(x=>x.ok).map(x=>x.id));S.queue=S.queue.filter(t=>!cleared.has(String(t.id)));S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=refreshDownloads;$('downloadFilter').onchange=renderDownloads;$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};
 loadSaved();try{S.queue=JSON.parse(localStorage.getItem('abhi_pw_queue')||'[]');S.downloads=JSON.parse(localStorage.getItem('abhi_pw_downloads')||'[]');S.queue.forEach(t=>{if(['Starting','Downloading','Paused'].includes(t.status))t.status='Queued'})}catch{}renderQueue();
-if(window.studyDownloads){window.studyDownloads.onProgress(onDownloadProgress);window.studyDownloads.onDone(onDownloadDone);}
+if(window.studyDownloads){refreshDownloads();window.studyDownloads.onProgress(onDownloadProgress);window.studyDownloads.onDone(onDownloadDone);}
 const saved=localStorage.getItem('abhi_pw_key'),expiry=Number(localStorage.getItem('abhi_pw_expiry')||0);if(saved&&expiry>Date.now()){S.key=saved;if($('apiKey'))$('apiKey').value=saved;connected(true);try{S.batch=JSON.parse(localStorage.getItem('abhi_pw_active_batch')||'null')}catch{}renderHome()}else{localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);keyModal(true)}
 })();
