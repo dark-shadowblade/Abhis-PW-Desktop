@@ -1,6 +1,7 @@
 const { app, BrowserWindow, shell, ipcMain, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { downloadVideo } = require('./native-downloader.cjs');
 const { startServer } = require('../server/server.cjs');
 
 let server;
@@ -25,6 +26,7 @@ function notify(title, body) {
   if (Notification.isSupported()) new Notification({ title, body }).show();
 }
 const activeDownloads = new Map();
+const nativeDownloads = new Map();
 const pendingDownloads = new Map();
 
 function safeFilename(value) {
@@ -105,9 +107,60 @@ async function createWindow() {
   });
 
   ipcMain.handle('download:start', (event, task) => {
-    if (!task || !task.id || !task.url) throw new Error('Invalid download request');
-    const url = new URL(task.url);
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported download URL');
+    if (!task || !task.id || !(task.url || task.source)) throw new Error('Invalid download request');
+    const requestUrl = new URL(task.video ? (task.source || task.url) : task.url);
+    if (!['http:', 'https:'].includes(requestUrl.protocol)) throw new Error('Unsupported download URL');
+    if (task.video) {
+      const id = String(task.id);
+      const rootDirectory = downloadRoot();
+      const segments = String(task.folderPath || '').split(/[\\/]+/).map(safeFilename).filter(Boolean);
+      const directory = path.resolve(rootDirectory, ...segments);
+      if (directory !== rootDirectory && !directory.startsWith(rootDirectory + path.sep)) throw new Error('Invalid download folder');
+      fs.mkdirSync(directory, { recursive: true });
+      const savePath = path.join(directory, safeFilename(task.filename));
+      const control = {
+        paused: false, cancelled: false,
+        async checkpoint() {
+          while (this.paused && !this.cancelled) await new Promise(resolve => setTimeout(resolve, 150));
+          if (this.cancelled) throw new Error('Download cancelled');
+        }
+      };
+      nativeDownloads.set(id, { control, sender: event.sender, task });
+      const report = (received, total) => sendDownload(event.sender, 'download:progress', {
+        id, state: 'progress', received, total, filename: task.filename
+      });
+      (async () => {
+        try {
+          const result = await downloadVideo({
+            source: requestUrl.toString(), target: savePath,
+            checkpointDir: path.join(app.getPath('userData'), 'download-resume'),
+            itemKey: String(task.itemKey || ''), control, onProgress: report
+          });
+          const records = readDownloadIndex().filter(record => path.resolve(record.path) !== path.resolve(savePath));
+          records.unshift({
+            id, title: String(task.title || task.filename), category: String(task.category || ''),
+            itemKey: String(task.itemKey || ''), video: true, filename: path.basename(savePath),
+            folderPath: String(task.folderPath || ''), path: savePath, bytes: result.bytes, completed: Date.now()
+          });
+          writeDownloadIndex(records);
+          notify('Download complete', String(task.title || task.filename));
+          sendDownload(event.sender, 'download:done', {
+            id, state: 'completed', received: result.bytes, total: result.bytes,
+            filename: task.filename, path: savePath, error: ''
+          });
+        } catch (error) {
+          const state = control.cancelled ? 'cancelled' : 'interrupted';
+          if (!control.cancelled) notify('Download failed', String(task.title || task.filename) + ': ' + error.message);
+          sendDownload(event.sender, 'download:done', {
+            id, state, received: 0, total: 0, filename: task.filename, path: '',
+            error: error.message || 'Download failed'
+          });
+        } finally {
+          nativeDownloads.delete(id);
+        }
+      })();
+      return { ok: true };
+    }
     const queue = pendingDownloads.get(event.sender.id) || [];
     queue.push({
       id: String(task.id), filename: safeFilename(task.filename), folderPath: String(task.folderPath || ''),
@@ -119,12 +172,16 @@ async function createWindow() {
     return { ok: true };
   });
   ipcMain.handle('download:pause', (_event, id) => {
+    const native = nativeDownloads.get(String(id));
+    if (native) { native.control.paused = true; return { ok: true }; }
     const task = activeDownloads.get(String(id));
     if (!task || task.item.getState() !== 'progressing' || task.item.isPaused()) return { ok: false };
     task.item.pause();
     return { ok: true };
   });
   ipcMain.handle('download:resume', (_event, id) => {
+    const native = nativeDownloads.get(String(id));
+    if (native) { native.control.paused = false; return { ok: true }; }
     const task = activeDownloads.get(String(id));
     if (!task || !task.item.isPaused() || !task.item.canResume()) return { ok: false };
     task.item.resume();
@@ -132,6 +189,8 @@ async function createWindow() {
   });
   ipcMain.handle('download:cancel', (event, id) => {
     const key = String(id);
+    const native = nativeDownloads.get(key);
+    if (native) { native.control.cancelled = true; native.control.paused = false; return { ok: true }; }
     const task = activeDownloads.get(key);
     if (task && !['completed', 'cancelled'].includes(task.item.getState())) {
       task.item.cancel();
