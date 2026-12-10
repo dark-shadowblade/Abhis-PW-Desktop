@@ -227,12 +227,10 @@ async function processQueue(){
  const waiting=S.queue.filter(t=>t.status==='Queued');
  for(const task of waiting.slice(0,Math.max(0,limit-active))){
   task.status='Starting';saveQueue();renderQueue();
-  // Electron's downloadURL requires an absolute URL. Video downloads must go
-  // through the bundled local range-proxy, not a relative /download path.
-  const url=task.video
-   ?'http://127.0.0.1:4173/download?url='+enc(task.source)+'&filename='+enc(task.filename)
-   :task.source;
-  try{await window.studyDownloads.start({id:String(task.id),url,filename:task.filename,folderPath:task.folderPath,title:task.title,category:task.category,itemKey:task.itemKey,video:task.video});task.status='Downloading'}
+  // The Electron main process handles video CDN ranges natively so it can
+  // persist chunk checkpoints and resume after an app restart.
+  const url=task.source;
+  try{await window.studyDownloads.start({id:String(task.id),url,source:task.source,filename:task.filename,folderPath:task.folderPath,title:task.title,category:task.category,itemKey:task.itemKey,video:task.video});task.status='Downloading'}
   catch(e){task.status='Failed: '+(e.message||'Could not start');}
  }
  saveQueue();renderQueue();
