@@ -76,7 +76,7 @@ async function createWindow() {
     const url = new URL(task.url);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported download URL');
     const queue = pendingDownloads.get(event.sender.id) || [];
-    queue.push({ id: String(task.id), filename: safeFilename(task.filename) });
+    queue.push({ id: String(task.id), filename: safeFilename(task.filename), folderPath: String(task.folderPath || '') });
     pendingDownloads.set(event.sender.id, queue);
     event.sender.downloadURL(url.toString());
     return { ok: true };
