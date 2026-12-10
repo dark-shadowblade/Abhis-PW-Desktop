@@ -251,15 +251,37 @@ function onDownloadDone(data){
  }else{task.status='Failed';toast('Download failed: '+task.title+' ('+(data.error||data.state)+')')}
  saveQueue();renderQueue();refreshDownloads();processQueue();
 }
+function moveQueued(id,direction){
+ const waiting=S.queue.filter(t=>t.status==='Queued');
+ const active=S.queue.filter(t=>t.status!=='Queued');
+ const index=waiting.findIndex(t=>String(t.id)===String(id));
+ if(index<0)return;
+ const [task]=waiting.splice(index,1);
+ if(direction==='top')waiting.unshift(task);
+ else{
+  const next=Math.max(0,Math.min(waiting.length,index+(direction==='up'?-1:1)));
+  waiting.splice(next,0,task);
+ }
+ S.queue=[...active,...waiting];saveQueue();renderQueue();processQueue();
+}
 function renderQueue(){
  $('queueList').innerHTML=S.queue.length?S.queue.map(t=>{
-  const progress=Number(t.progress||0),active=['Starting','Downloading','Paused'].includes(t.status);
-  return '<div class="queueItem"><div class="queueInfo"><b>'+esc(t.title)+'</b><small>'+esc(t.category)+' · '+esc(t.status)+(t.total?' · '+Math.round((t.received||0)/1048576)+' / '+Math.round(t.total/1048576)+' MB':'')+'</small><div class="downloadTrack"><i style="width:'+progress+'%"></i></div></div><span class="downloadPercent">'+progress+'%</span>'+(t.status==='Paused'?'<button data-qresume="'+esc(t.id)+'">Resume</button>':active?'<button data-qpause="'+esc(t.id)+'">Pause</button>':'')+'<button data-qcancel="'+esc(t.id)+'">×</button></div>';
+  const progress=Number(t.progress||0),active=['Starting','Downloading','Paused'].includes(t.status),queued=t.status==='Queued';
+  const controls=queued
+   ?'<button data-qtop="'+esc(t.id)+'" title="Move to top">Top</button><button data-qup="'+esc(t.id)+'" title="Move up">↑</button><button data-qdown="'+esc(t.id)+'" title="Move down">↓</button><button data-qremove="'+esc(t.id)+'" title="Remove">×</button>'
+   :(t.status==='Paused'?'<button data-qresume="'+esc(t.id)+'">Resume</button>':active?'<button data-qpause="'+esc(t.id)+'">Pause</button>':'')+(active?'<button data-qcancel="'+esc(t.id)+'">×</button>':'<button data-qremove="'+esc(t.id)+'">×</button>');
+  return '<div class="queueItem"><div class="queueInfo"><b>'+esc(t.title)+'</b><small>'+esc(t.category)+' · '+esc(t.status)+(t.total?' · '+Math.round((t.received||0)/1048576)+' / '+Math.round(t.total/1048576)+' MB':'')+'</small><div class="downloadTrack"><i style="width:'+progress+'%"></i></div></div><span class="downloadPercent">'+progress+'%</span>'+controls+'</div>';
  }).join(''):'<div class="empty">No active downloads.</div>';
- document.querySelectorAll('[data-qcancel]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qcancel;const task=S.queue.find(t=>String(t.id)===id);if(!task)return;const waiting=task.status==='Queued'||String(task.status).startsWith('Failed');if(waiting){S.queue=S.queue.filter(t=>String(t.id)!==id);saveQueue();renderQueue();processQueue();return}const result=await window.studyDownloads?.cancel(id);if(result?.ok){S.queue=S.queue.filter(t=>String(t.id)!==id);saveQueue();renderQueue();processQueue()}});
+ document.querySelectorAll('[data-qremove]').forEach(e=>e.onclick=()=>{S.queue=S.queue.filter(t=>String(t.id)!==e.dataset.qremove);saveQueue();renderQueue();processQueue()});
+ document.querySelectorAll('[data-qtop]').forEach(e=>e.onclick=()=>moveQueued(e.dataset.qtop,'top'));
+ document.querySelectorAll('[data-qup]').forEach(e=>e.onclick=()=>moveQueued(e.dataset.qup,'up'));
+ document.querySelectorAll('[data-qdown]').forEach(e=>e.onclick=()=>moveQueued(e.dataset.qdown,'down'));
+ document.querySelectorAll('[data-qcancel]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qcancel;const result=await window.studyDownloads?.cancel(id);if(result?.ok){S.queue=S.queue.filter(t=>String(t.id)!==id);saveQueue();renderQueue();processQueue()}});
  document.querySelectorAll('[data-qpause]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qpause;const result=await window.studyDownloads?.pause(id);if(result?.ok){const t=S.queue.find(x=>String(x.id)===id);if(t)t.status='Paused';saveQueue();renderQueue();processQueue()}});
  document.querySelectorAll('[data-qresume]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qresume;const result=await window.studyDownloads?.resume(id);if(result?.ok){const t=S.queue.find(x=>String(x.id)===id);if(t)t.status='Downloading';saveQueue();renderQueue()}});
- const activeCount=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status)).length;$('downloadCount').textContent=activeCount+' active · '+S.queue.length+' total';
+ const activeCount=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status)).length;
+ const queuedCount=S.queue.filter(t=>t.status==='Queued').length;
+ $('downloadCount').textContent=activeCount+' active · '+queuedCount+' queued';
 }
 async function refreshDownloads(){
  if(!window.studyDownloads)return;
@@ -318,7 +340,7 @@ $('volumeBar').oninput=e=>{video.volume=Number(e.target.value);video.muted=video
 $('muteToggle').onclick=()=>{video.muted=!video.muted;syncPlayerUI()};
 $('fullScreen').onclick=()=>{if(!document.fullscreenElement)playerBox.requestFullscreen?.();else document.exitFullscreen?.()};
 syncPlayerUI();
-$('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(x)downloadItem(x)};$('clearQueue').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const tasks=[...S.queue];const results=await Promise.all(tasks.map(async t=>{if(t.status==='Queued'||String(t.status).startsWith('Failed'))return {id:String(t.id),ok:true};try{return {id:String(t.id),...(await window.studyDownloads?.cancel(String(t.id))||{ok:false})}}catch{return {id:String(t.id),ok:false}}}));const cleared=new Set(results.filter(x=>x.ok).map(x=>x.id));S.queue=S.queue.filter(t=>!cleared.has(String(t.id)));S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=refreshDownloads;$('downloadFilter').onchange=renderDownloads;$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};
+$('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(x)downloadItem(x)};$('clearQueue').onclick=()=>{S.queue=S.queue.filter(t=>!['Queued'].includes(t.status)&&!String(t.status).startsWith('Failed'));saveQueue();renderQueue()};$('cancelAll').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const active=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status));await Promise.all(active.map(t=>window.studyDownloads?.cancel(String(t.id)).catch?.(()=>null)));S.queue=[];S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=refreshDownloads;$('downloadFilter').onchange=renderDownloads;$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};
 loadSaved();try{S.queue=JSON.parse(localStorage.getItem('abhi_pw_queue')||'[]');S.downloads=JSON.parse(localStorage.getItem('abhi_pw_downloads')||'[]');S.queue.forEach(t=>{if(['Starting','Downloading','Paused'].includes(t.status))t.status='Queued'})}catch{}renderQueue();
 if(window.studyDownloads){refreshDownloads();window.studyDownloads.onProgress(onDownloadProgress);window.studyDownloads.onDone(onDownloadDone);}
 const saved=localStorage.getItem('abhi_pw_key'),expiry=Number(localStorage.getItem('abhi_pw_expiry')||0);if(saved&&expiry>Date.now()){S.key=saved;if($('apiKey'))$('apiKey').value=saved;connected(true);try{S.batch=JSON.parse(localStorage.getItem('abhi_pw_active_batch')||'null')}catch{}renderHome()}else{localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);keyModal(true)}
