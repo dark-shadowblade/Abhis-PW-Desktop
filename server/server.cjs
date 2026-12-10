@@ -15,11 +15,46 @@ const MIME = {
   '.json': 'application/json'
 };
 
-function startServer() {
+function startServer(options = {}) {
   return new Promise((resolve, reject) => {
     const root = path.join(__dirname, '..', 'desktop');
+    const downloadsRoot = path.resolve(options.downloadsRoot || path.join(__dirname, '..', 'Mine Study'));
     const server = http.createServer(async (req, res) => {
       const local = new URL(req.url, 'http://127.0.0.1');
+
+
+      if (local.pathname === '/local-media' && req.method === 'GET') {
+        try {
+          const target = path.resolve(local.searchParams.get('path') || '');
+          if (target !== downloadsRoot && !target.startsWith(downloadsRoot + path.sep)) {
+            res.writeHead(403); return res.end('Forbidden');
+          }
+          const stat = fs.statSync(target);
+          if (!stat.isFile()) { res.writeHead(404); return res.end('Not found'); }
+          const range = req.headers.range;
+          const match = range && /^bytes=(\\d+)-(\\d*)$/i.exec(range);
+          if (range && !match) { res.writeHead(416, { 'content-range': 'bytes */' + stat.size }); return res.end(); }
+          const start = match ? Number(match[1]) : 0;
+          const end = match && match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= stat.size) {
+            res.writeHead(416, { 'content-range': 'bytes */' + stat.size }); return res.end();
+          }
+          const ext = path.extname(target).toLowerCase();
+          const types = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.mkv': 'video/x-matroska', '.pdf': 'application/pdf' };
+          const headers = {
+            'content-type': types[ext] || 'application/octet-stream',
+            'accept-ranges': 'bytes', 'content-length': end - start + 1,
+            'cache-control': 'no-store'
+          };
+          if (match) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + stat.size;
+          res.writeHead(match ? 206 : 200, headers);
+          fs.createReadStream(target, { start, end }).pipe(res);
+        } catch (error) {
+          if (!res.headersSent) { res.writeHead(404); res.end('Downloaded file not found'); }
+          else res.destroy(error);
+        }
+        return;
+      }
 
       if (local.pathname === '/api/health') {
         res.writeHead(200, { 'content-type': 'application/json' });
