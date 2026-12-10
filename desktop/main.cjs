@@ -1,9 +1,29 @@
-const { app, BrowserWindow, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { startServer } = require('../server/server.cjs');
 
 let server;
+const downloadRoot = () => path.join(app.getPath('downloads'), 'Mine Study');
+const indexPath = () => path.join(app.getPath('userData'), 'mine-study-downloads.json');
+function readDownloadIndex() {
+  try { return JSON.parse(fs.readFileSync(indexPath(), 'utf8')); } catch { return []; }
+}
+function writeDownloadIndex(records) {
+  fs.mkdirSync(path.dirname(indexPath()), { recursive: true });
+  const temp = indexPath() + '.tmp';
+  fs.writeFileSync(temp, JSON.stringify(records, null, 2));
+  fs.renameSync(temp, indexPath());
+}
+function safeDownloadPath(value) {
+  const root = path.resolve(downloadRoot());
+  const target = path.resolve(String(value || ''));
+  if (target !== root && !target.startsWith(root + path.sep)) throw new Error('Invalid download path');
+  return target;
+}
+function notify(title, body) {
+  if (Notification.isSupported()) new Notification({ title, body }).show();
+}
 const activeDownloads = new Map();
 const pendingDownloads = new Map();
 
@@ -17,7 +37,7 @@ function sendDownload(webContents, channel, payload) {
 }
 
 async function createWindow() {
-  server = await startServer();
+  server = await startServer({ downloadsRoot: downloadRoot() });
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 900, minHeight: 620,
     backgroundColor: '#090d18',
@@ -37,7 +57,7 @@ async function createWindow() {
     else pendingDownloads.set(contents.id, queue);
     if (!task) return;
 
-    const rootDirectory = path.join(app.getPath('downloads'), 'Mine Study');
+    const rootDirectory = downloadRoot();
     const segments = String(task.folderPath || '').split(/[\\/]+/).map(safeFilename).filter(Boolean);
     const directory = path.resolve(rootDirectory, ...segments);
     if (directory !== rootDirectory && !directory.startsWith(rootDirectory + path.sep)) {
@@ -58,6 +78,19 @@ async function createWindow() {
     item.on('updated', (_event, state) => report(state));
     item.once('done', (_event, state) => {
       activeDownloads.delete(task.id);
+      if (state === 'completed') {
+        const records = readDownloadIndex().filter(record => record.path !== savePath);
+        records.unshift({
+          id: task.id, title: task.title || path.basename(savePath), category: task.category || path.basename(path.dirname(savePath)),
+          itemKey: task.itemKey || '', video: Boolean(task.video), filename: path.basename(savePath),
+          folderPath: task.folderPath || '', path: savePath, bytes: item.getReceivedBytes(),
+          completed: Date.now()
+        });
+        writeDownloadIndex(records);
+        notify('Download complete', task.title || path.basename(savePath));
+      } else {
+        notify('Download interrupted', task.title || path.basename(savePath));
+      }
       sendDownload(contents, 'download:done', {
         id: task.id,
         state,
@@ -76,7 +109,11 @@ async function createWindow() {
     const url = new URL(task.url);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported download URL');
     const queue = pendingDownloads.get(event.sender.id) || [];
-    queue.push({ id: String(task.id), filename: safeFilename(task.filename), folderPath: String(task.folderPath || '') });
+    queue.push({
+      id: String(task.id), filename: safeFilename(task.filename), folderPath: String(task.folderPath || ''),
+      title: String(task.title || task.filename), category: String(task.category || ''),
+      itemKey: String(task.itemKey || ''), video: Boolean(task.video)
+    });
     pendingDownloads.set(event.sender.id, queue);
     event.sender.downloadURL(url.toString());
     return { ok: true };
@@ -110,6 +147,51 @@ async function createWindow() {
       return { ok: true };
     }
     return { ok: false };
+  });
+
+  ipcMain.handle('downloads:list', () => {
+    const root = downloadRoot();
+    const indexed = readDownloadIndex();
+    const known = new Map(indexed.map(record => [path.resolve(record.path), record]));
+    const found = [];
+    const walk = directory => {
+      if (!fs.existsSync(directory)) return;
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const full = path.join(directory, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.isFile() && !/\\.(part|tmp|json)$/i.test(entry.name)) {
+          const stat = fs.statSync(full);
+          const old = known.get(path.resolve(full)) || {};
+          found.push({
+            ...old, id: old.id || path.relative(root, full), title: old.title || path.basename(full, path.extname(full)),
+            category: old.category || path.basename(path.dirname(full)), filename: path.basename(full),
+            path: full, bytes: stat.size, completed: old.completed || stat.mtimeMs,
+            video: old.video ?? /\\.(mp4|m4v|webm|mkv)$/i.test(full),
+            itemKey: old.itemKey || '', folderPath: path.relative(root, path.dirname(full))
+          });
+        }
+      }
+    };
+    walk(root);
+    return found.sort((a, b) => Number(b.completed) - Number(a.completed));
+  });
+  ipcMain.handle('downloads:delete', (_event, filePath) => {
+    const target = safeDownloadPath(filePath);
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile()) return { ok: false };
+    fs.unlinkSync(target);
+    writeDownloadIndex(readDownloadIndex().filter(record => path.resolve(record.path) !== target));
+    return { ok: true };
+  });
+  ipcMain.handle('downloads:open', async (_event, filePath) => {
+    const target = safeDownloadPath(filePath);
+    if (!fs.existsSync(target)) return { ok: false, error: 'File not found' };
+    const error = await shell.openPath(target);
+    return error ? { ok: false, error } : { ok: true };
+  });
+  ipcMain.handle('downloads:local-url', (_event, filePath) => {
+    const target = safeDownloadPath(filePath);
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile()) throw new Error('Downloaded file not found');
+    return 'http://127.0.0.1:4173/local-media?path=' + encodeURIComponent(target);
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
