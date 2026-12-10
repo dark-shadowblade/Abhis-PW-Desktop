@@ -98,7 +98,7 @@ async function downloadVideo({ source, target, checkpointDir, itemKey = '', cont
     await fs.promises.rm(checkpointFile, { force: true });
   }
 
-  const handle = await fs.promises.open(partFile, 'a+');
+  const handle = await fs.promises.open(partFile, fs.existsSync(partFile) ? 'r+' : 'w+');
   let checkpointChain = Promise.resolve();
   const persist = () => {
     const snapshot = positions.slice();
