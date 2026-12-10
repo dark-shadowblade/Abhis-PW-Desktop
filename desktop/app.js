@@ -199,7 +199,7 @@ async function processQueue(){
   const url=task.video
    ?'http://127.0.0.1:4173/download?url='+enc(task.source)+'&filename='+enc(task.filename)
    :task.source;
-  try{await window.studyDownloads.start({id:String(task.id),url,filename:task.filename});task.status='Downloading'}
+  try{await window.studyDownloads.start({id:String(task.id),url,filename:task.filename,folderPath:task.folderPath,title:task.title,category:task.category,itemKey:task.itemKey,video:task.video});task.status='Downloading'}
   catch(e){task.status='Failed: '+(e.message||'Could not start');}
  }
  saveQueue();renderQueue();
