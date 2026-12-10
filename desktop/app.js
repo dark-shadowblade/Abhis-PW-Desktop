@@ -237,7 +237,7 @@ async function processQueue(){
 }
 function onDownloadProgress(data){
  const task=S.queue.find(t=>String(t.id)===String(data.id));if(!task)return;
- task.status=data.state==='progress'?'Downloading':task.status;
+ if(task.status!=='Paused'&&data.state==='progress')task.status='Downloading';
  task.received=data.received||0;task.total=data.total||0;
  task.progress=task.total?Math.min(99,Math.floor(task.received*100/task.total)):0;
  renderQueue();saveQueue();
