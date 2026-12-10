@@ -37,7 +37,12 @@ async function createWindow() {
     else pendingDownloads.set(contents.id, queue);
     if (!task) return;
 
-    const directory = path.join(app.getPath('downloads'), 'Mine Study');
+    const rootDirectory = path.join(app.getPath('downloads'), 'Mine Study');
+    const segments = String(task.folderPath || '').split(/[\\/]+/).map(safeFilename).filter(Boolean);
+    const directory = path.resolve(rootDirectory, ...segments);
+    if (directory !== rootDirectory && !directory.startsWith(rootDirectory + path.sep)) {
+      throw new Error('Invalid download folder');
+    }
     fs.mkdirSync(directory, { recursive: true });
     const savePath = path.join(directory, safeFilename(task.filename));
     item.setSavePath(savePath);
