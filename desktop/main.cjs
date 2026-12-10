@@ -168,7 +168,7 @@ async function createWindow() {
       itemKey: String(task.itemKey || ''), video: Boolean(task.video)
     });
     pendingDownloads.set(event.sender.id, queue);
-    event.sender.downloadURL(url.toString());
+    event.sender.downloadURL(requestUrl.toString());
     return { ok: true };
   });
   ipcMain.handle('download:pause', (_event, id) => {
