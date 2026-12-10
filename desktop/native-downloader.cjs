@@ -153,6 +153,7 @@ async function downloadVideo({ source, target, checkpointDir, itemKey = '', cont
       await checkpointChain;
       if (completedBytes(positions) !== total) throw new Error('Download incomplete');
     } catch (error) {
+      await checkpointChain.catch(() => {});
       if (control.cancelled) {
         await fs.promises.rm(partFile, { force: true });
         await fs.promises.rm(checkpointFile, { force: true });
