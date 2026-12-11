@@ -385,7 +385,7 @@ body.sidebar-collapsed .side .mark{width:40px;height:40px}
 .side .nav.active .iconHome{filter:drop-shadow(0 0 5px #a99aff55)}
 .side .nav:hover .iconExplore{transform:rotate(-12deg) scale(1.08)}
 .side .nav:hover .iconBooks{transform:translateY(-2px) rotate(-4deg)}
-.side .nav:hover .iconFiles .downloadArrow,.side .nav:hover .iconDownloader .downloadArrow{animation:navFileDrop .65s ease-in-out infinite}
+.side .nav:hover .iconDownloader .downloadArrow{animation:navFileDrop .65s ease-in-out infinite}
 .side .nav.active .iconDownloader{animation:navFileDrop 1.4s ease-in-out infinite}
 .side .nav:hover .iconDownloader{animation:navFilePulse .7s ease-in-out infinite alternate}
 .side .nav:hover .iconSettings{animation:navGearSpin 1.8s ease-in-out}
