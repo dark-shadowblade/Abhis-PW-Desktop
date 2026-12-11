@@ -218,8 +218,9 @@ async function createWindow() {
       for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (entry.isFile() && !/\\.(part|tmp|json)$/i.test(entry.name)) {
+        else if (entry.isFile() && !/\\.(part|tmp|json|crdownload)$/i.test(entry.name)) {
           const stat = fs.statSync(full);
+          if (stat.size <= 0) continue;
           const old = known.get(path.resolve(full)) || {};
           found.push({
             ...old, id: old.id || path.relative(root, full), title: old.title || path.basename(full, path.extname(full)),
