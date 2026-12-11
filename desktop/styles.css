@@ -698,3 +698,59 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
  #player .playerGrid{gap:14px}
  #player #lectureSidebar{max-height:360px!important;padding:13px}
 }
+
+
+/* Reliable player hit-testing: video, loading spinner, center action and HUD use
+   a single explicit stacking order so the overlay cannot swallow control taps. */
+#player .video{
+ position:relative!important;
+ isolation:isolate!important;
+}
+#player .video>video{
+ position:relative!important;
+ z-index:1!important;
+}
+#player .video>.videoLoading{
+ z-index:2!important;
+ pointer-events:none!important;
+}
+#player .video>.centerPlay{
+ z-index:4!important;
+ pointer-events:auto!important;
+}
+#player .video>.playerHud{
+ z-index:5!important;
+}
+#player .video.showHud>.playerHud{
+ opacity:1!important;
+ pointer-events:auto!important;
+}
+#player .video.showHud>.playerHud button,
+#player .video.showHud>.playerHud input,
+#player .video.showHud>.playerHud .speedMenu,
+#player .video.showHud>.playerHud .speedMenu *{
+ pointer-events:auto!important;
+}
+#player .video.playing:not(.showHud)>.playerHud,
+#player .video.playing:not(.showHud)>.centerPlay{
+ opacity:0!important;
+ pointer-events:none!important;
+}
+#player .video.paused>.centerPlay{
+ opacity:1!important;
+ pointer-events:auto!important;
+}
+#player .video.buffering>.videoLoading{
+ display:grid!important;
+ pointer-events:none!important;
+}
+#player .video.buffering>.centerPlay{
+ opacity:0!important;
+ pointer-events:none!important;
+}
+#player .video .playerHud button,
+#player .video .playerHud input[type=range],
+#player .video .centerPlay{
+ touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent;
+}
