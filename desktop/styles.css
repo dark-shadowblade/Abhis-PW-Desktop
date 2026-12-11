@@ -395,3 +395,11 @@ body.sidebar-collapsed .side .mark{width:40px;height:40px}
 body.sidebar-collapsed .side .nav{justify-content:center}
 body.sidebar-collapsed .side .nav .navIcon{flex:0 0 22px}
 @media(prefers-reduced-motion:reduce){.side .nav,.side .nav .navIcon{transition:none!important}.side .nav:hover .navIcon,.side .nav.active .iconFiles .downloadArrow{animation:none!important;transform:none!important}}
+
+/* Downloader uses the familiar arrow-into-tray download glyph */
+.side .nav .iconDownloader{overflow:visible}
+.side .nav:hover .iconDownloader path:first-child{animation:classicDownloadDrop .7s ease-in-out infinite}
+.side .nav.active .iconDownloader path:first-child{animation:classicDownloadDrop 1.5s ease-in-out infinite}
+.side .nav:hover .iconDownloader{animation:none}
+@keyframes classicDownloadDrop{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){.side .nav:hover .iconDownloader path:first-child,.side .nav.active .iconDownloader path:first-child{animation:none!important}}
