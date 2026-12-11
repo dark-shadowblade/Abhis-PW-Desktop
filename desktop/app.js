@@ -308,7 +308,8 @@ function onDownloadProgress(data){
  renderQueue();saveQueue();
 }
 function onDownloadDone(data){
- const i=S.queue.findIndex(t=>String(t.id)===String(data.id));if(i<0)return;
+ const i=S.queue.findIndex(t=>String(t.id)===String(data.id));
+ if(i<0){if(!S.queue.some(t=>['Starting','Downloading','Paused'].includes(t.status)))downloadProcessing=false;return}
  downloadProcessing=false;
  const [task]=S.queue.splice(i,1);
  if(data.state==='completed'){
