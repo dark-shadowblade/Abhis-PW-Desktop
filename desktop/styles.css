@@ -1010,3 +1010,13 @@ main>section{padding-top:22px}
  box-shadow:0 3px 12px rgba(31,136,61,.12)!important;
 }
 .downloadMaterialBtn .githubDownloadedCheck{width:19px;height:19px;flex:0 0 19px}
+
+/* Add batch dialog */
+.addBatchModal{position:relative;width:min(420px,calc(100vw - 36px));padding:26px!important}
+.addBatchModal h2{margin:0 34px 8px 0}
+.addBatchModal>p{color:var(--muted);line-height:1.5}
+.addBatchModal #manualBatchId{width:100%;box-sizing:border-box;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);outline:none}
+.addBatchModal #manualBatchId:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff22}
+.addBatchModal .modalClose{position:absolute;right:14px;top:12px;border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer}
+.addBatchActions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.addBatchActions button{min-width:100px}
