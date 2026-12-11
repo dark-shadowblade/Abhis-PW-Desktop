@@ -440,3 +440,66 @@ body.sidebar-collapsed #downloadCount{display:none!important}
 #lectureSidebar #playerResources .resource span{font-size:10px;color:var(--muted);margin-right:auto}
 #lectureSidebar #playerResources .resource button{min-height:32px!important;padding:6px 9px!important}
 @media(max-width:680px){#lectureSidebar #playerQueue,#lectureSidebar #playerResources{max-height:360px}.playerMaterialTabs{position:sticky;top:0;z-index:3}}
+
+
+/* Settings navigation button: keep it aligned with the other sidebar items */
+#settingsBtn{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0;
+  min-height:44px!important;
+  margin:8px 0 0!important;
+  padding:10px 12px!important;
+  border:1px solid transparent!important;
+  border-radius:11px!important;
+  background:transparent!important;
+  color:var(--muted,#a5afbf)!important;
+  text-align:left!important;
+  line-height:1.2!important;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+#settingsBtn .iconSettings{
+  display:block!important;
+  width:20px!important;
+  height:20px!important;
+  flex:0 0 20px!important;
+  margin:0!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transform-origin:50% 50%;
+  animation:none!important;
+}
+#settingsBtn span{
+  display:block!important;
+  flex:1 1 auto;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:12px;
+  font-weight:650;
+}
+#settingsBtn:hover,#settingsBtn:focus-visible{
+  background:#29283d!important;
+  border-color:#393452!important;
+  color:#e3ddff!important;
+  outline:none;
+}
+#settingsBtn:hover .iconSettings{transform:rotate(30deg);transition:transform .2s ease}
+#settingsBtn:active{transform:scale(.985)}
+body.sidebar-mini #settingsBtn{
+  justify-content:center!important;
+  gap:0!important;
+  padding:11px 0!important;
+  margin-top:8px!important;
+}
+body.sidebar-mini #settingsBtn span{display:none!important}
+body.sidebar-mini #settingsBtn .iconSettings{width:21px!important;height:21px!important;flex-basis:21px!important}
+@media(prefers-reduced-motion:reduce){#settingsBtn,#settingsBtn .iconSettings{transition:none!important;animation:none!important}}
