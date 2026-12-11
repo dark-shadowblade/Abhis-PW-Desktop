@@ -175,7 +175,7 @@ function contentAddedDate(raw){
  return 'Added '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 }
 function openMaterial(index){if(S.type==='videos'||S.type==='DppVideos')playLecture(index);else openResource(S.contents[index])}
-function renderContents(){$('contentsList').innerHTML=S.contents.length?S.contents.map((x,i)=>{const video=S.type==='videos'||S.type==='DppVideos';const done=S.downloads.some(d=>d.itemKey===itemKey(x));const added=contentAddedDate(x.raw);return '<div class="item materialItem" data-material="'+i+'" role="button" tabindex="0" aria-label="Open '+esc(x.title)+'"><span class="itemIcon">'+(video&&x.thumb?'<img class="materialThumb" src="'+esc(x.thumb)+'" loading="lazy" alt="">':(video?icon('play'):'PDF'))+'</span><span class="itemMain"><b>'+esc(x.title)+'</b><small>'+(video?'Video lecture':cat())+(added?' · '+esc(added):'')+'</small></span><button class="downloadMaterialBtn '+(done?'isDownloaded':'')+'" data-download="'+i+'" title="'+(done?'Downloaded':'Download')+'" aria-label="'+(done?'Downloaded':'Download')+'">'+(done?icon('check') : icon('download'))+'</button></div>'}).join(''):'<div class="empty">No learning material found for this category.</div>';document.querySelectorAll('[data-material]').forEach(e=>{const open=()=>openMaterial(+e.dataset.material);e.onclick=ev=>{if(ev.target.closest('[data-download]'))return;open()};e.onkeydown=ev=>{if((ev.key==='Enter'||ev.key===' ')&&!ev.target.closest('button')){ev.preventDefault();open()}}});document.querySelectorAll('[data-download]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();downloadItem(S.contents[+e.dataset.download])})}
+function renderContents(){$('contentsList').innerHTML=S.contents.length?S.contents.map((x,i)=>{const video=S.type==='videos'||S.type==='DppVideos';const done=S.downloads.some(d=>d.itemKey===itemKey(x)&&d.path);const added=contentAddedDate(x.raw);return '<div class="item materialItem" data-material="'+i+'" role="button" tabindex="0" aria-label="Open '+esc(x.title)+'"><span class="itemIcon">'+(video&&x.thumb?'<img class="materialThumb" src="'+esc(x.thumb)+'" loading="lazy" alt="">':(video?icon('play'):'PDF'))+'</span><span class="itemMain"><b>'+esc(x.title)+'</b><small>'+(video?'Video lecture':cat())+(added?' · '+esc(added):'')+'</small></span><button class="downloadMaterialBtn '+(done?'isDownloaded':'')+'" data-download="'+i+'" title="'+(done?'Downloaded':'Download')+'" aria-label="'+(done?'Downloaded':'Download')+'">'+(done?icon('check') : icon('download'))+'</button></div>'}).join(''):'<div class="empty">No learning material found for this category.</div>';document.querySelectorAll('[data-material]').forEach(e=>{const open=()=>openMaterial(+e.dataset.material);e.onclick=ev=>{if(ev.target.closest('[data-download]'))return;open()};e.onkeydown=ev=>{if((ev.key==='Enter'||ev.key===' ')&&!ev.target.closest('button')){ev.preventDefault();open()}}});document.querySelectorAll('[data-download]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();downloadItem(S.contents[+e.dataset.download])})}
 async function getDetail(x){return await api('/batch/'+S.batch.id+'/subject/'+enc(S.subject.id)+'/chapter/'+enc(S.chapter.id)+'/content/'+enc(x.id))}
 async function playLecture(index){
  const x=S.contents[index];if(!x)return;
@@ -307,16 +307,24 @@ function onDownloadProgress(data){
  task.progress=task.total?Math.min(99,Math.floor(task.received*100/task.total)):0;
  renderQueue();saveQueue();
 }
-function onDownloadDone(data){
+async function onDownloadDone(data){
  const i=S.queue.findIndex(t=>String(t.id)===String(data.id));
  if(i<0){if(!S.queue.some(t=>['Starting','Downloading','Paused'].includes(t.status)))downloadProcessing=false;return}
  downloadProcessing=false;
  const [task]=S.queue.splice(i,1);
- if(data.state==='completed'){
-  task.status='Completed';task.progress=100;task.bytes=data.received||data.total||0;task.completed=Date.now();task.savedPath=data.path||'';
-  S.downloads.unshift(task);toast('Downloaded: '+task.title);
- }else{task.status='Failed';toast('Download failed: '+task.title+' ('+(data.error||data.state)+')')}
- saveQueue();renderQueue();refreshDownloads();S.downloadButtonBusy=false;if($('downloadCurrent')){$('downloadCurrent').disabled=false;$('downloadCurrent').classList.remove('isPreparing')}if(S.screen==='contents')renderContents();if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}processQueue();
+ if(data.state==='completed'&&data.path){
+  task.status='Completed';task.progress=100;task.bytes=data.received||data.total||0;task.completed=Date.now();task.savedPath=data.path;
+  toast('Downloaded: '+task.title);
+ }else{
+  task.status='Failed';toast('Download failed: '+task.title+' ('+(data.error||data.state||'file was not saved')+')');
+ }
+ saveQueue();renderQueue();
+ S.downloadButtonBusy=false;
+ if($('downloadCurrent')){$('downloadCurrent').disabled=false;$('downloadCurrent').classList.remove('isPreparing','isQueued')}
+ await refreshDownloads();
+ if(S.screen==='contents')renderContents();
+ if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}
+ processQueue();
 }
 function moveQueued(id,direction){
  const waiting=S.queue.filter(t=>t.status==='Queued');
@@ -371,7 +379,16 @@ function renderDownloads(){
  $('downloadStorage').textContent=S.downloads.length+' files · '+(total/1048576).toFixed(1)+' MB';
  $('downloadHistory').innerHTML=visible.length?visible.map((d,i)=>'<div class="item"><span class="itemIcon">'+(d.video?icon('play'):'PDF')+'</span><span class="itemMain"><b>'+esc(d.title||d.filename)+'</b><small>'+esc(d.category||'Downloads')+' · '+(d.bytes?Math.round(d.bytes/1048576)+' MB':'Saved')+' · '+esc(d.folderPath||'Mine Study')+'</small></span><button class="soft" data-dopen="'+i+'">Open</button><button class="soft" data-ddelete="'+i+'">Delete</button></div>').join(''):'<div class="empty">No '+(filter==='All'?'':esc(filter.toLowerCase())+' ')+'downloads found on this device.</div>';
  document.querySelectorAll('[data-dopen]').forEach(e=>e.onclick=()=>{const d=visible[+e.dataset.dopen];if(d.video){playDownloaded(d);return}window.studyDownloads?.open(d.path)});
- document.querySelectorAll('[data-ddelete]').forEach(e=>e.onclick=async()=>{const d=visible[+e.dataset.ddelete];if(!confirm('Permanently delete "'+(d.title||d.filename)+'"?'))return;const result=await window.studyDownloads?.delete(d.path);if(result?.ok){S.downloads=S.downloads.filter(x=>x.path!==d.path);saveQueue();renderDownloads();toast('Downloaded file deleted')}else toast(result?.error||'Could not delete file')});
+ document.querySelectorAll('[data-ddelete]').forEach(e=>e.onclick=async()=>{const d=visible[+e.dataset.ddelete];if(!confirm('Permanently delete "'+(d.title||d.filename)+'"?'))return;const result=await window.studyDownloads?.delete(d.path);if(result?.ok){
+  const normalise=p=>String(p||'').replace(/\\/g,'/').replace(/\\/+$/,'').toLowerCase();
+  S.downloads=S.downloads.filter(x=>normalise(x.path)!==normalise(d.path));
+  if(S.downloadedCurrent?.path&&normalise(S.downloadedCurrent.path)===normalise(d.path))S.downloadedCurrent=null;
+  saveQueue();renderDownloads();
+  if(S.screen==='contents')renderContents();
+  if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}
+  await refreshDownloads();
+  toast('Downloaded file deleted');
+ }else toast(result?.error||'Could not delete file')});
 }
 function renderMyBatches(){
  const activeId=S.batch?.id||(()=>{try{return JSON.parse(localStorage.getItem('abhi_pw_active_batch')||'null')?.id||''}catch{return ''}})();
