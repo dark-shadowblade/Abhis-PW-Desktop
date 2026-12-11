@@ -165,7 +165,7 @@ async function playLecture(index){
  const x=S.contents[index];if(!x)return;
  const request=++S.playRequest;S.current=index;S.stream='';S.resourceRequest++;S.desiredPlaying=true;S.sourceLoading=true;
  localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));
- setScreen('player');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';$('video').poster=x.thumb||'';
+ setScreen('player');setPlayerMaterialTab('lectures');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';$('video').poster=x.thumb||'';
  $('video').pause();$('video').removeAttribute('src');$('video').load();$('video').classList.remove('hidden');$('playerPlaceholder').classList.remove('hidden');$('playerResources').innerHTML='<p>Finding linked notes and DPP…</p>';
  try{
   if(!S.downloadsLoaded)await refreshDownloads();
