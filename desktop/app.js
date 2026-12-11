@@ -197,17 +197,30 @@ async function playLecture(index){
  try{
   if(!S.downloadsLoaded)await refreshDownloads();
   if(request!==S.playRequest)return;
-  const local=findDownloadedLecture(x);
+  let local=findDownloadedLecture(x);
   let source;
   if(local){
-   source=await window.studyDownloads.localUrl(local.path);
-   $('playerStatus').textContent='Playing downloaded copy';
-  }else{
+   try{
+    // A download record can outlive its file if the user deletes it outside the app.
+    // Resolve the local URL first; only use it when the file is really present.
+    source=await window.studyDownloads.localUrl(local.path);
+    $('playerStatus').textContent='Playing downloaded copy';
+   }catch(localError){
+    const missingPath=String(local.path||'');
+    S.downloads=S.downloads.filter(item=>String(item.path||'')!==missingPath);
+    saveQueue();
+    local=null;
+    updatePlayerDownloadButton();
+    $('playerStatus').textContent='Local copy not found. Connecting to online lecture…';
+   }
+  }
+  if(!local){
    const d=await getDetail(x);
    if(request!==S.playRequest||S.contents[S.current]?.id!==x.id)return;
    const stream=findUrl(d);
-   if(!stream)throw Error('No video stream URL returned by the API');
+   if(!stream)throw Error('The downloaded file is missing and no online video link was returned');
    S.stream=stream;source='/video?url='+enc(stream);
+   $('playerStatus').textContent='Streaming online';
   }
   if(request!==S.playRequest)return;
   let savedProgress={};try{savedProgress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}')||{}}catch{}
