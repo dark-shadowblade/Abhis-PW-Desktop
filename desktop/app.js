@@ -281,7 +281,7 @@ function renderPlayerQueue(){
  $('playerQueue').innerHTML=S.contents.map((v,i)=>{const saved=!!findDownloadedLecture(v);return '<div class="lecture '+(i===S.current?'selected':'')+' '+(saved?'isDownloaded':'')+'" data-q="'+i+'"><span class="lectureNo">'+(v.thumb?'<img class="queueThumb" src="'+esc(v.thumb)+'" loading="lazy" alt="">':(i+1))+'</span><span class="lectureText"><b>'+esc(v.title)+'</b><small>'+((i===S.current)?'Now playing':'Video lecture')+'</small></span>'+(saved?'<span class="lectureDownloaded" title="Downloaded on this device" aria-label="Downloaded">'+icon('check')+'</span>':'')+'</div>'}).join('');
  document.querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>playLecture(+e.dataset.q));updatePlayerDownloadButton();
 }
-async function downloadItem(x,categoryOverride='',videoOverride=null){const video=videoOverride===null?(S.type==='videos'||S.type==='DppVideos'):videoOverride;const category=categoryOverride||cat();const key=itemKey(x);if(S.downloads.some(d=>d.itemKey===key)||S.queue.some(t=>t.itemKey===key&&!String(t.status).startsWith('Failed'))){toast('Already downloaded or queued');return}let source=x.raw?.baseUrl||findUrl(x);try{if(video){const d=await getDetail(x);source=findUrl(d)}if(!source)throw Error('No download URL found');const cleanName=(x.title||'Study material').replace(/[\\/:*?"<>|]/g,'_');const extension=video?'.mp4':'.pdf';const filename=cleanName.toLowerCase().endsWith(extension)?cleanName:cleanName+extension;const cleanFolder=s=>String(s||'Unknown').replace(/[\\\\/:*?\"<>|]/g,'_').replace(/[. ]+$/g,'').trim()||'Unknown';const folderPath=[S.batch?.name||'Batch',S.subject?.title||'Subject',S.chapter?.title||'Chapter',category].map(cleanFolder).join('/');const task={id:Date.now()+Math.random(),title:x.title,category,filename,source,video,itemKey:itemKey(x),folderPath,batch:{id:S.batch?.id,name:S.batch?.name},subject:{id:S.subject?.id,title:S.subject?.title},chapter:{id:S.chapter?.id,title:S.chapter?.title},contentId:x.id,type:S.type,status:'Queued',progress:0};S.queue.push(task);saveQueue();renderQueue();if(S.screen==='player'&&S.downloadButtonBusy){const b=$('downloadCurrent');b.classList.remove('isPreparing');b.classList.add('isQueued');b.innerHTML='<span class="downloadQueuedPulse"></span><span>Queued</span>';b.disabled=false;}processQueue()}catch(e){S.downloadButtonBusy=false;const b=$('downloadCurrent');if(b){b.disabled=false;b.classList.remove('isPreparing','isQueued');updatePlayerDownloadButton()}toast(e.message)}}
+async function downloadItem(x,categoryOverride='',videoOverride=null){const video=videoOverride===null?(S.type==='videos'||S.type==='DppVideos'):videoOverride;const category=categoryOverride||cat();const key=itemKey(x);if(S.downloads.some(d=>d.itemKey===key)||S.queue.some(t=>t.itemKey===key&&!String(t.status).startsWith('Failed'))){toast('Already downloaded or queued');return}let source=x.raw?.baseUrl||findUrl(x);try{if(video){const d=await getDetail(x);source=findUrl(d)}if(!source)throw Error('No download URL found');const cleanName=(x.title||'Study material').replace(/[\\/:*?"<>|]/g,'_');const extension=video?'.mp4':'.pdf';const filename=cleanName.toLowerCase().endsWith(extension)?cleanName:cleanName+extension;const cleanFolder=s=>String(s||'Unknown').replace(/[\\\\/:*?\"<>|]/g,'_').replace(/[. ]+$/g,'').trim()||'Unknown';const folderPath=[S.batch?.name||'Batch',S.subject?.title||'Subject',S.chapter?.title||'Chapter',category].map(cleanFolder).join('/');const task={id:Date.now()+Math.random(),title:x.title,category,filename,source,video,itemKey:itemKey(x),folderPath,batch:{id:S.batch?.id,name:S.batch?.name},subject:{id:S.subject?.id,title:S.subject?.title},chapter:{id:S.chapter?.id,title:S.chapter?.title},contentId:x.id,type:S.type,thumbnail:x.thumb||findImage(x),status:'Queued',progress:0};S.queue.push(task);saveQueue();renderQueue();if(S.screen==='player'&&S.downloadButtonBusy){const b=$('downloadCurrent');b.classList.remove('isPreparing');b.classList.add('isQueued');b.innerHTML='<span class="downloadQueuedPulse"></span><span>Queued</span>';b.disabled=false;}processQueue()}catch(e){S.downloadButtonBusy=false;const b=$('downloadCurrent');if(b){b.disabled=false;b.classList.remove('isPreparing','isQueued');updatePlayerDownloadButton()}toast(e.message)}}
 function saveQueue(){localStorage.setItem('abhi_pw_queue',JSON.stringify(S.queue));localStorage.setItem('abhi_pw_downloads',JSON.stringify(S.downloads))}
 let downloadProcessing=false;
 async function processQueue(){
@@ -295,7 +295,7 @@ async function processQueue(){
   const result=await window.studyDownloads.start({
    id:String(task.id),url:task.source,source:task.source,filename:task.filename,
    title:task.title,category:task.category,itemKey:task.itemKey,
-   folderPath:task.folderPath,video:Boolean(task.video)
+   folderPath:task.folderPath,video:Boolean(task.video),batch:task.batch,subject:task.subject,chapter:task.chapter,contentId:task.contentId,type:task.type,thumbnail:task.thumbnail
   });
   if(!result?.ok)throw Error(result?.error||'Download could not be started');
   task.status='Downloading';saveQueue();renderQueue();
@@ -378,30 +378,43 @@ async function refreshDownloads(){
  try{S.downloads=await window.studyDownloads.list();S.downloadsLoaded=true;saveQueue();renderDownloads();if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}if(S.screen==='contents')renderContents()}
  catch(e){toast('Could not read downloads: '+e.message)}
 }
-async function playDownloaded(d){
+async async function playDownloaded(d){
  if(!d?.path)return toast('Downloaded file is missing');
  try{
   if(!S.downloadsLoaded)await refreshDownloads();
   const parts=String(d.itemKey||'').split(':');
   const folder=String(d.folderPath||'').split(/[\\\\/]+/);
-  const batchId=parts[0],subjectId=parts[1],chapterId=parts[2],contentId=parts[3];
-  if(batchId&&subjectId&&chapterId&&contentId){
-   const active=S.batch?.id===batchId?S.batch:null;
-   const saved=S.saved.find(x=>x.id===batchId);
-   S.batch=active||d.batch||saved||{id:batchId,name:folder[0]||'Downloaded batch'};
-   S.subject=d.subject?.id===subjectId?d.subject:{id:subjectId,title:folder[1]||'Downloaded subject'};
-   S.chapter=d.chapter?.id===chapterId?d.chapter:{id:chapterId,title:folder[2]||'Downloaded chapter'};
-   localStorage.setItem('abhi_pw_active_batch',JSON.stringify(S.batch));
-   const type=d.type||(d.category==='DPP Videos'?'DppVideos':'videos');
-   await loadContents(type);
-   const index=S.contents.findIndex(x=>x.id===contentId);
-   if(index>=0){await playLecture(index);return}
+  const batchId=parts[0]||d.batch?.id||'downloaded-batch';
+  const subjectId=parts[1]||d.subject?.id||'downloaded-subject';
+  const chapterId=parts[2]||d.chapter?.id||'downloaded-chapter';
+  const contentId=d.contentId||parts[3]||d.id||'downloaded-lecture';
+  const active=S.batch?.id===batchId?S.batch:null;
+  const saved=S.saved.find(x=>x.id===batchId);
+  S.batch=active||d.batch||saved||{id:batchId,name:folder[0]||'Downloaded batch'};
+  S.subject=d.subject?.id===subjectId?d.subject:{id:subjectId,title:folder[1]||'Downloaded subject'};
+  S.chapter=d.chapter?.id===chapterId?d.chapter:{id:chapterId,title:folder[2]||'Downloaded chapter'};
+  localStorage.setItem('abhi_pw_active_batch',JSON.stringify(S.batch));
+  const type=d.type||(d.category==='DPP Videos'?'DppVideos':'videos');
+  await loadContents(type);
+  let index=S.contents.findIndex(x=>String(x.id)===String(contentId));
+  if(index<0){
+   const title=d.title||d.filename||'Downloaded lecture';
+   const synthetic={id:String(contentId),title,raw:{},thumb:d.thumbnail||''};
+   S.contents=[synthetic];
+   index=0;
   }
-  throw Error('Lecture details could not be matched with the API. The local file is still available.');
+  // Ensure the selected downloaded file is matched locally even for older
+  // download records whose itemKey was not persisted.
+  const selected=S.contents[index];
+  if(!S.downloads.some(item=>item.path===d.path&&item.video)){
+   S.downloads.unshift({...d,video:true,itemKey:itemKey(selected),contentId:selected.id});
+  }else if(!d.itemKey){
+   const record=S.downloads.find(item=>item.path===d.path);
+   if(record)record.itemKey=itemKey(selected);
+  }
+  await playLecture(index);
  }catch(e){
-  const request=++S.playRequest;S.current=-1;S.contents=[];S.activeLecture=null;S.downloadedCurrent=d;S.resourceRequest++;
-  setScreen('player');$('playingTitle').textContent=d.title||d.filename||'Downloaded lecture';$('playingSub').textContent=(d.category||'Downloads')+' · Downloaded';$('playerStatus').textContent='Opening local video…';$('playerResources').innerHTML='<p>'+esc(e.message)+'</p>';$('video').pause();$('video').removeAttribute('src');$('video').poster='';$('video').load();$('playerPlaceholder').classList.remove('hidden');
-  try{$('video').src=await window.studyDownloads.localUrl(d.path);if(request!==S.playRequest)return;$('video').load();$('playerPlaceholder').classList.add('hidden');$('video').playbackRate=Number($('speedRange')?.value||1);$('video').play().then(()=>{$('playerStatus').textContent='Playing downloaded copy'}).catch(error=>{$('playerStatus').textContent='Could not play downloaded video: '+error.message;toast('Video playback failed: '+error.message)});$('playerPosition').textContent='Downloaded video';$('playerQueue').innerHTML='<div class="empty">Downloaded video</div>';}catch(error){$('playerStatus').textContent=error.message;toast('Could not open downloaded video: '+error.message)}
+  toast('Could not open downloaded lecture: '+(e.message||'Unknown error'));
  }
 }
 function renderDownloads(){
