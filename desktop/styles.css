@@ -898,3 +898,13 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 .playerDownloadBtn .downloadProgressRing{width:24px;height:24px;flex-basis:24px}
 @keyframes downloadRingWait{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.downloadMaterialBtn.isQueued .downloadProgressRing,.resourceDownloadBtn.isQueued .downloadProgressRing{animation:none}}
+
+/* Downloads library manager */
+.downloadManagerToolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.downloadManagerToolbar>span{font-size:12px;color:var(--muted);margin-right:auto}
+.downloadSelectAll,.downloadSelect{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;cursor:pointer}
+.downloadSelect input,.downloadSelectAll input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.downloadManagerItem .downloadSelect{flex:0 0 24px}
+.downloadManagerToolbar button:disabled{opacity:.38;cursor:not-allowed}
+.downloadManagerToolbar .danger{color:#ff9292;border-color:rgba(255,120,120,.25)}
+@media(max-width:600px){.downloadManagerToolbar{gap:10px}.downloadManagerToolbar .actions{width:100%;display:flex}.downloadManagerToolbar .actions button{flex:1}.downloadManagerItem{gap:8px}.downloadManagerItem .itemMain{min-width:0}.downloadManagerItem .itemMain small{overflow-wrap:anywhere}}
