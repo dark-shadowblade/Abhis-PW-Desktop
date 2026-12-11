@@ -324,3 +324,20 @@ button svg{flex-shrink:0}
   .backLink{min-height:42px!important;margin-bottom:12px!important}
   button:not(.nav):not(.iconBtn):not(.centerPlay):not(.playerHud button):not(.tabs button):not(.speedChoices button):not(.playerNavBtn):not(.playerDownloadBtn):not(.starBatch):not(.star){min-height:40px;padding:9px 13px}
 }
+
+
+/* Minimal Home dashboard with the video player hosted inside Home */
+.homeDashboard{max-width:1000px;margin:10px auto 0}
+.homeWelcome{padding:12px 2px 22px}
+.homeWelcome h1{font-size:30px;letter-spacing:-.8px;margin:9px 0 5px}
+.homeWelcome p,.currentBatchPanel p,.continueCopy p{color:var(--muted);font-size:12px;margin:6px 0 0}
+.currentBatchPanel,.continuePanel{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;background:linear-gradient(135deg,#1d2535,#191f2c);border:1px solid #303b50;border-radius:16px;margin:14px 0}
+.currentBatchPanel h2,.continueCopy h2{font-size:19px;margin:8px 0 0;letter-spacing:-.3px}
+.continuePanel{background:radial-gradient(ellipse at 85%,#37305f,#1c2030 72%);border-color:#403a61;min-height:126px}
+.continuePanel .primary{min-height:44px;padding:12px 19px;border-radius:12px}
+.continuePanel .primary:disabled{opacity:.45;cursor:not-allowed}
+#home #player{max-width:none;margin:0;padding:18px 0 0}
+#home #player .playerGrid{grid-template-columns:minmax(0,1fr) 340px}
+#home #player .backLink{display:none}
+@media(max-width:950px){#home #player .playerGrid{grid-template-columns:minmax(0,1fr) 280px}}
+@media(max-width:680px){.homeWelcome h1{font-size:26px}.currentBatchPanel,.continuePanel{padding:17px;align-items:flex-start;flex-direction:column}.currentBatchPanel .soft,.continuePanel .primary{width:100%}#home #player .playerGrid{display:flex;flex-direction:column}}
