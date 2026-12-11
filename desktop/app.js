@@ -346,14 +346,14 @@ function moveQueued(id,direction){
  S.queue=[...active,...waiting];saveQueue();renderQueue();processQueue();
 }
 function syncDownloadNavState(){
- const nav=document.querySelector('.side [data-nav="downloads"]');
+ const nav=document.querySelector('.side [data-nav="download_center"]');
  if(!nav)return;
  const busy=S.queue.some(t=>['Queued','Starting download','Starting','Downloading'].includes(t.status));
  const paused=!busy&&S.queue.some(t=>t.status==='Paused');
  nav.classList.toggle('is-download-busy',busy);
  nav.classList.toggle('is-download-paused',paused);
- nav.setAttribute('aria-label',busy?'Downloads — download activity in progress':paused?'Downloads — download paused':'Downloads');
- nav.title=busy?'A download is queued or in progress':paused?'A download is paused':'Downloads';
+ nav.setAttribute('aria-label',busy?'Downloader — download activity in progress':paused?'Downloader — download paused':'Downloader');
+ nav.title=busy?'A download is queued or in progress':paused?'A download is paused':'Downloader';
 }
 function renderQueue(){
  $('queueList').innerHTML=S.queue.length?S.queue.map(t=>{
