@@ -167,7 +167,7 @@ async function playLecture(index){
    S.stream=stream;source='/video?url='+enc(stream);
   }
   if(request!==S.playRequest)return;
-  $('video').src=source;$('video').load();$('video').playbackRate=Number($('playbackSpeed').value||1);
+  $('video').src=source;$('video').load();$('video').playbackRate=Number($('speedRange').value||1);
   $('playerPlaceholder').classList.add('hidden');
   if(!local)$('playerStatus').textContent='Ready';
   const savedProgress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}');
@@ -250,7 +250,7 @@ function onDownloadDone(data){
   task.status='Completed';task.progress=100;task.bytes=data.received||data.total||0;task.completed=Date.now();task.savedPath=data.path||'';
   S.downloads.unshift(task);toast('Downloaded: '+task.title);
  }else{task.status='Failed';toast('Download failed: '+task.title+' ('+(data.error||data.state)+')')}
- saveQueue();renderQueue();refreshDownloads();processQueue();
+ saveQueue();renderQueue();refreshDownloads();if(S.screen==='contents')renderContents();processQueue();
 }
 function moveQueued(id,direction){
  const waiting=S.queue.filter(t=>t.status==='Queued');
