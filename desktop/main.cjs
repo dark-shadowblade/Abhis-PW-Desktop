@@ -85,7 +85,7 @@ async function createWindow() {
         records.unshift({
           id: task.id, title: task.title || path.basename(savePath), category: task.category || path.basename(path.dirname(savePath)),
           itemKey: task.itemKey || '', video: Boolean(task.video), filename: path.basename(savePath),
-          folderPath: task.folderPath || '', batch: task.batch || null, subject: task.subject || null, chapter: task.chapter || null, contentId: task.contentId || '', type: task.type || 'videos', path: savePath, bytes: item.getReceivedBytes(),
+          folderPath: task.folderPath || '', batch: task.batch || null, subject: task.subject || null, chapter: task.chapter || null, contentId: task.contentId || '', type: task.type || 'videos', thumbnail: task.thumbnail || '', path: savePath, bytes: item.getReceivedBytes(),
           completed: Date.now()
         });
         writeDownloadIndex(records);
@@ -140,7 +140,7 @@ async function createWindow() {
           records.unshift({
             id, title: String(task.title || task.filename), category: String(task.category || ''),
             itemKey: String(task.itemKey || ''), video: true, filename: path.basename(savePath),
-            folderPath: String(task.folderPath || ''), batch: task.batch || null, subject: task.subject || null, chapter: task.chapter || null, contentId: task.contentId || '', type: task.type || 'videos', path: savePath, bytes: result.bytes, completed: Date.now()
+            folderPath: String(task.folderPath || ''), batch: task.batch || null, subject: task.subject || null, chapter: task.chapter || null, contentId: task.contentId || '', type: task.type || 'videos', thumbnail: task.thumbnail || '', path: savePath, bytes: result.bytes, completed: Date.now()
           });
           writeDownloadIndex(records);
           notify('Download complete', String(task.title || task.filename));
@@ -165,7 +165,7 @@ async function createWindow() {
     queue.push({
       id: String(task.id), filename: safeFilename(task.filename), folderPath: String(task.folderPath || ''),
       title: String(task.title || task.filename), category: String(task.category || ''),
-      itemKey: String(task.itemKey || ''), video: Boolean(task.video)
+      itemKey: String(task.itemKey || ''), video: Boolean(task.video), batch: task.batch || null, subject: task.subject || null, chapter: task.chapter || null, contentId: task.contentId || '', type: task.type || 'videos', thumbnail: task.thumbnail || ''
     });
     pendingDownloads.set(event.sender.id, queue);
     event.sender.downloadURL(requestUrl.toString());
