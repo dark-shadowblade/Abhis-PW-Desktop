@@ -197,3 +197,73 @@ body.queue-mini .queueToggle svg{transform:rotate(180deg)}
 @media(max-width:950px){.playerGrid{grid-template-columns:minmax(0,1fr) 290px}}
 @media(max-width:680px){.playerGrid{display:flex;flex-direction:column}.lectures{padding:15px;max-height:420px}.lecture{padding:13px 9px;min-height:60px}.lecture b{font-size:13px}.lecture small{font-size:11px}}
 body.queue-mini .playerGrid{grid-template-columns:minmax(0,1fr) 54px}
+
+
+/* Study + Library layout refresh: stable full-width navigation, clear content cards */
+.side{width:252px;min-width:252px;padding:26px 18px;overflow-y:auto}
+.brand{padding-bottom:30px}
+.side .nav{min-height:46px;padding:12px 14px;font-size:14px;border:1px solid transparent}
+.side .nav .uiIcon{width:19px;height:19px}
+main>section{max-width:1580px;padding:34px clamp(22px,3.5vw,58px) 64px}
+.heading{margin:28px 0 18px}
+.heading h2{font-size:25px;letter-spacing:-.45px}
+.hero{min-height:236px;padding:38px 44px;border-radius:22px}
+.hero h1{font-size:40px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:18px}
+.batch{padding:17px;border-radius:16px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.batch .cover{height:136px;border-radius:12px}
+.batch b,.item b{font-size:14px;line-height:1.45}
+.batch p,.item small{font-size:12px;line-height:1.45}
+.items{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.item{min-height:82px;padding:15px;gap:14px;border-radius:14px}
+.itemIcon{width:48px;height:48px;border-radius:12px;font-size:14px}
+.itemMain b{font-size:14px}
+.itemMain small{font-size:12px}
+.itemMain{line-height:1.45}
+.itemIcon:has(.materialThumb){width:116px;height:66px}
+.tabs{gap:10px;margin:20px 0}
+.tabs button{padding:10px 16px;font-size:12px}
+.lectures{padding:18px;max-height:calc(100vh - 130px);overflow:auto}
+.lectures h3{font-size:16px}
+.playerGrid{grid-template-columns:minmax(0,1fr) 360px;gap:20px}
+.lecture{min-height:72px;padding:14px 12px;gap:12px}
+.lectureNo{width:40px;height:40px;font-size:12px}
+.lecture b{font-size:13px;line-height:1.5}
+.lecture small{font-size:11px}
+.lectureNo:has(.queueThumb){width:82px;height:50px}
+.centerPlay{pointer-events:auto!important;z-index:9!important;cursor:pointer}
+.video #playerPlaceholder{z-index:1}
+.video .playerHud{z-index:10}
+.video .centerPlay{z-index:11}
+.playerGrid .lectures{width:auto;min-width:0}
+.sidebarToggle,.queueToggle{display:none!important}
+body.sidebar-mini .side{width:252px;min-width:252px;padding:26px 18px}
+body.sidebar-mini .brandText,body.sidebar-mini .label,body.sidebar-mini .nav span,body.sidebar-mini .bottom p{display:initial!important}
+body.sidebar-mini .side .nav{justify-content:flex-start;padding:12px 14px}
+body.queue-mini .playerGrid{grid-template-columns:minmax(0,1fr) 360px}
+body.queue-mini .lectures{padding:18px;overflow:auto}
+body.queue-mini .lectures h3{justify-content:space-between}
+body.queue-mini .lectures h3 span,body.queue-mini #playerQueue{display:block}
+.playerDownloadBtn.isPreparing,.playerDownloadBtn.isQueued{background:#29253f!important;color:#ded6ff!important;border-color:#8171d4!important}
+.downloadSpinner{display:inline-block;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:downloadSpin .65s linear infinite}
+.downloadQueuedPulse{width:9px;height:9px;display:inline-block;border-radius:50%;background:#a99aff;box-shadow:0 0 0 0 rgba(169,154,255,.55);animation:downloadPulse 1.15s ease-out infinite}
+@keyframes downloadSpin{to{transform:rotate(360deg)}}
+@keyframes downloadPulse{70%{box-shadow:0 0 0 8px rgba(169,154,255,0)}100%{box-shadow:0 0 0 0 rgba(169,154,255,0)}}
+.playerDownloadBtn:disabled{opacity:1;cursor:progress}
+@media(max-width:950px){
+ .side{width:218px;min-width:218px}
+ .playerGrid{grid-template-columns:minmax(0,1fr) 300px}
+ main>section{padding-left:24px;padding-right:24px}
+}
+@media(max-width:680px){
+ .side{display:none}
+ main>section{padding:20px 15px 48px}
+ .hero{padding:25px;min-height:195px}
+ .hero h1{font-size:31px}
+ .grid,.items{grid-template-columns:1fr}
+ .batch .cover{height:160px}
+ .playerGrid{display:flex;flex-direction:column}
+ .lectures{width:100%;max-height:420px;min-height:0;order:2}
+ .lecture{min-height:66px}
+ .itemIcon:has(.materialThumb){width:96px;height:58px}
+}
