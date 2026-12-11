@@ -1136,7 +1136,7 @@ main>section{padding-top:22px}
   grid-template-areas:"thumb title download";
   align-items:center!important;
   gap:10px!important;
-  min-height:112px!important;
+  min-height:136px!important;
   padding:12px!important;
   overflow:hidden;
 }
@@ -1145,8 +1145,8 @@ main>section{padding-top:22px}
   width:100%!important;
   min-width:0!important;
   height:auto!important;
-  aspect-ratio:16/9;
-  max-height:104px;
+  aspect-ratio:1/1;
+  max-height:none;
   border-radius:10px;
   align-self:center;
 }
@@ -1191,6 +1191,6 @@ main>section{padding-top:22px}
     gap:9px!important;
     padding:10px!important;
   }
-  .materialItem .itemIcon:has(.materialThumb){max-height:100px}
+  .materialItem .itemIcon:has(.materialThumb){max-height:none}
   .materialItem .itemMain b{font-size:12px;-webkit-line-clamp:3}
 }
