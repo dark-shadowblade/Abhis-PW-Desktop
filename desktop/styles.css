@@ -814,3 +814,17 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 .batchSearchClear:hover{background:#30394a;color:#fff}
 .batchSearchClear[hidden]{display:none}
 .batchSearchClear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* Polished batch-card actions */
+.cardFoot{gap:10px;margin-top:16px;padding-top:13px;border-top:1px solid rgba(255,255,255,.07)}
+.cardFoot button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.01em;cursor:pointer;transition:transform .16s,background .16s,border-color .16s,box-shadow .16s}
+.openBatchBtn{flex:1;background:linear-gradient(135deg,#a99aff,#8170e8);color:#17152a;border:1px solid rgba(220,213,255,.35);box-shadow:0 4px 13px rgba(129,112,232,.18)}
+.openBatchBtn:hover{background:linear-gradient(135deg,#bcb1ff,#9485f5);box-shadow:0 7px 18px rgba(129,112,232,.27);transform:translateY(-1px)}
+.openBatchBtn span{font-size:16px;line-height:1}
+.starBatch{min-width:94px;background:rgba(255,255,255,.055);color:#d8deea;border:1px solid rgba(255,255,255,.12)}
+.starBatch:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+.starBatch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.starBatch.isSaved{background:linear-gradient(135deg,#174b36,#123b2c);color:#78edac;border-color:rgba(70,210,139,.42);box-shadow:0 4px 13px rgba(35,185,111,.12)}
+.starBatch.isSaved:hover{background:linear-gradient(135deg,#1d6044,#174b36);border-color:rgba(93,231,160,.6)}
+.cardFoot button:active{transform:scale(.97)}
+@media(max-width:420px){.cardFoot{gap:7px}.cardFoot button{padding:0 10px}.starBatch{min-width:86px}}
