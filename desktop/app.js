@@ -179,7 +179,7 @@ async function playLecture(index){
  persistLectureProgress(true);S.switchingLecture=true;
  const request=++S.playRequest;S.current=index;S.activeLecture=x;S.stream='';S.resourceRequest++;S.desiredPlaying=true;S.sourceLoading=true;
  localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));
- setScreen('player');setPlayerMaterialTab('lectures');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';$('video').poster=x.thumb||'';
+ setScreen('player');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';$('video').poster=x.thumb||'';
  $('video').pause();$('video').removeAttribute('src');$('video').load();$('video').classList.remove('hidden');$('playerPlaceholder').classList.remove('hidden');$('playerResources').innerHTML='<p>Finding linked notes and DPP…</p>';
  try{
   if(!S.downloadsLoaded)await refreshDownloads();
@@ -233,7 +233,7 @@ async function loadLectureResources(playRequest=S.playRequest){
   const notes=arr(n,['contents','notes','items','data']);
   const dpps=arr(d,['contents','notes','items','data']);
   const all=[...notes.map(v=>({...v,_kind:'Notes'})),...dpps.map(v=>({...v,_kind:'DPP'}))];
-  S.resources=no===null?all:all.filter(v=>resourceMatchesLecture(name(v),no));
+  S.resources=no===null?[]:all.filter(v=>resourceMatchesLecture(name(v),no));
   $('playerResources').innerHTML=S.resources.length?S.resources.map((r,i)=>'<div class="resource" data-resource-kind="'+r._kind.toLowerCase()+'"><b>'+esc(name(r))+'</b><span>'+esc(r._kind)+'</span><button data-pr="'+i+'">'+icon('file')+' Open</button><button data-prd="'+i+'">'+icon('download')+'</button></div>').join(''):'<p>No linked resources found for '+(no===null?'this chapter':'Lecture '+no)+'. Check the Notes and DPP tabs for all chapter materials.</p>';
   document.querySelectorAll('[data-pr]').forEach(e=>e.onclick=()=>openResource(S.resources[+e.dataset.pr]));
   document.querySelectorAll('[data-prd]').forEach(e=>e.onclick=()=>downloadItem({id:ident(S.resources[+e.dataset.prd]),title:name(S.resources[+e.dataset.prd]),raw:S.resources[+e.dataset.prd]},S.resources[+e.dataset.prd]._kind,false));
@@ -265,7 +265,6 @@ function updatePlayerDownloadButton(){
  b.innerHTML=done?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Downloaded</span>':'<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>Download</span>';
  b.title=done?'Saved on this device':'Download this lecture';b.setAttribute('aria-label',b.title);
 }
-function setPlayerMaterialTab(tab){const r=$('playerResources');if(!r)return;const lectures=tab==='lectures';r.classList.toggle('hidden',lectures);document.querySelectorAll('[data-player-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.playerTab===tab));if(!lectures)r.querySelectorAll('[data-resource-kind]').forEach(el=>el.classList.toggle('hidden',tab==='notes'?el.dataset.resourceKind!=='notes':el.dataset.resourceKind!=='dpp'));}
 function renderPlayerQueue(){
  if(!S.contents.length){$('prevVideo').disabled=true;$('nextVideo').disabled=true;$('playerPosition').textContent='Downloaded video';$('playerQueue').innerHTML='<div class="empty">Playing from your downloads.</div>';updatePlayerDownloadButton();return}
  $('prevVideo').disabled=S.current>=S.contents.length-1;$('nextVideo').disabled=S.current<=0;
@@ -446,7 +445,7 @@ $('speedButton').onclick=e=>{e.stopPropagation();$('speedMenu').classList.toggle
 $('speedMenu').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b)return;video.playbackRate=Number(b.dataset.speed);$('speedMenu').classList.add('hidden');syncPlayerUI()});
 document.addEventListener('click',e=>{if(!e.target.closest('.speedMenuWrap'))$('speedMenu').classList.add('hidden')});
 syncPlayerUI();
-document.querySelectorAll('[data-player-tab]').forEach(b=>b.onclick=()=>setPlayerMaterialTab(b.dataset.playerTab));
+
 $('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(!x)return;if(findDownloadedLecture(x)){toast('This lecture is already downloaded and available offline');updatePlayerDownloadButton();return}downloadItem(x)};$('clearQueue').onclick=()=>{S.queue=S.queue.filter(t=>!['Queued'].includes(t.status)&&!String(t.status).startsWith('Failed'));saveQueue();renderQueue()};$('cancelAll').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const active=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status));await Promise.all(active.map(t=>window.studyDownloads?.cancel(String(t.id)).catch?.(()=>null)));S.queue=[];S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=refreshDownloads;$('downloadFilter').onchange=renderDownloads;$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};
 loadSaved();try{S.batch=JSON.parse(localStorage.getItem('abhi_pw_active_batch')||'null')}catch{S.batch=null}try{S.queue=JSON.parse(localStorage.getItem('abhi_pw_queue')||'[]');S.downloads=JSON.parse(localStorage.getItem('abhi_pw_downloads')||'[]');S.queue.forEach(t=>{if(['Starting','Downloading','Paused'].includes(t.status))t.status='Queued'})}catch{}renderQueue();
 if(window.studyDownloads){refreshDownloads();window.studyDownloads.onProgress(onDownloadProgress);window.studyDownloads.onDone(onDownloadDone);}
