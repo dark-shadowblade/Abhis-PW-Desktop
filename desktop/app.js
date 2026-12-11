@@ -148,8 +148,8 @@ function readLectureHistory(){try{const value=JSON.parse(localStorage.getItem('a
 function writeLectureHistory(items){localStorage.setItem('abhi_pw_study_history_v1',JSON.stringify(items.slice(0,100)))}
 function formatWatchTime(seconds){seconds=Math.max(0,Math.floor(Number(seconds)||0));const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')}
 let lastProgressWrite=0;
-function persistLectureProgress(force=false){const video=$('video');const x=S.activeLecture||S.contents[S.current];if(!x||!S.batch||!S.subject||!S.chapter||!video)return;const now=Date.now();if(!force&&now-lastProgressWrite<2000)return;lastProgressWrite=now;const key=itemKey(x),position=Math.max(0,Number(video.currentTime)||0),duration=Number.isFinite(video.duration)?video.duration:0;let progress={};try{progress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}')||{}}catch{}progress[key]=position;localStorage.setItem('abhi_pw_video_progress',JSON.stringify(progress));const record={key,batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type,progress:position,duration,completed:!!(duration&&position>=duration-3),updatedAt:now};const history=readLectureHistory().filter(item=>item.key!==key);history.unshift(record);writeLectureHistory(history);localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));
- S.pendingResume={key:itemKey(x),request};persistLectureProgress(true);}
+function persistLectureProgress(force=false){const video=$('video');const x=S.activeLecture||S.contents[S.current];if(S.switchingLecture||!x||!S.batch||!S.subject||!S.chapter||!video)return;const now=Date.now();if(!force&&now-lastProgressWrite<2000)return;lastProgressWrite=now;const key=itemKey(x),position=Math.max(0,Number(video.currentTime)||0),duration=Number.isFinite(video.duration)?video.duration:0;let progress={};try{progress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}')||{}}catch{}progress[key]=position;localStorage.setItem('abhi_pw_video_progress',JSON.stringify(progress));const record={key,batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type,progress:position,duration,completed:!!(duration&&position>=duration-3),updatedAt:now};const history=readLectureHistory().filter(item=>item.key!==key);history.unshift(record);writeLectureHistory(history);localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));
+}
 function renderLectureHistory(){const list=$('homeHistoryList');if(!list)return;const history=readLectureHistory().slice(0,8);list.innerHTML=history.length?history.map((item,i)=>{const pct=item.duration?Math.min(100,Math.round((item.progress/item.duration)*100)):0;return '<article class="historyCard"><div class="historyCardMain"><b>'+esc(item.title||'Untitled lecture')+'</b><small>'+esc([item.subject?.title,item.chapter?.title,item.batch?.name].filter(Boolean).join(' · '))+'</small><div class="historyProgress"><i style="width:'+pct+'%"></i></div><small>'+(item.completed?'Completed':formatWatchTime(item.progress)+' watched'+(item.duration?' · '+formatWatchTime(item.duration)+' total':''))+'</small></div><button class="historyResume" type="button" data-history="'+i+'">'+(item.completed?'Replay':'Resume')+'</button></article>'}).join(''):'<div class="homeSubjectsEmpty">No lecture history yet. Lectures you watch will appear here.</div>';list.querySelectorAll('[data-history]').forEach(button=>button.onclick=()=>{const item=history[Number(button.dataset.history)];if(item)resumeStudyRecord(item)});}
 function renderHome(){const active=S.batch;let last=null;try{last=JSON.parse(localStorage.getItem('abhi_pw_last_lesson')||'null')}catch{}$('activeBatchName').textContent=active?.name||'No batch selected';$('homeBatchHint').textContent=active?'Your current batch':'Select a batch from My batches to get started';$('homeLastTitle').textContent=last?.title||'No lecture in progress';$('homeLastMeta').textContent=last?[last.subject?.title,last.chapter?.title].filter(Boolean).join(' · '):'Your last opened lecture will appear here.';const resume=$('resumeLast');resume.disabled=!last;resume.onclick=last?resumeLastStudy:null;renderHomeSubjects();renderLectureHistory();}
 async function renderHomeSubjects(){const list=$('homeSubjectsList'),heading=$('homeSubjectsHeading');if(!list||!heading)return;const batch=S.batch;if(!batch){heading.textContent='Subjects';list.innerHTML='<div class="homeSubjectsEmpty">Select a batch to see its subjects.</div>';return}heading.textContent='Subjects in '+batch.name;if(S.homeSubjectsBatchId===batch.id&&Array.isArray(S.homeSubjects)){paintHomeSubjects();return}list.innerHTML='<div class="homeSubjectsEmpty">Loading subjects…</div>';const batchId=batch.id;try{const d=await api('/batch/'+enc(batchId)+'/subject');const subjects=arr(d,['subjects','data','items']).map(x=>({id:ident(x),title:name(x),raw:x})).filter(x=>x.id);if(S.batch?.id!==batchId)return;S.homeSubjects=subjects;S.homeSubjectsBatchId=batchId;paintHomeSubjects()}catch(e){if(S.batch?.id===batchId)list.innerHTML='<div class="homeSubjectsEmpty">Could not load subjects: '+esc(e.message)+'</div>'}}
@@ -176,6 +176,7 @@ function renderContents(){$('contentsList').innerHTML=S.contents.length?S.conten
 async function getDetail(x){return await api('/batch/'+S.batch.id+'/subject/'+enc(S.subject.id)+'/chapter/'+enc(S.chapter.id)+'/content/'+enc(x.id))}
 async function playLecture(index){
  const x=S.contents[index];if(!x)return;
+ persistLectureProgress(true);S.switchingLecture=true;
  const request=++S.playRequest;S.current=index;S.activeLecture=x;S.stream='';S.resourceRequest++;S.desiredPlaying=true;S.sourceLoading=true;
  localStorage.setItem('abhi_pw_last_lesson',JSON.stringify({batch:S.batch,subject:S.subject,chapter:S.chapter,itemId:x.id,title:x.title,type:S.type}));
  setScreen('player');setPlayerMaterialTab('lectures');$('playingTitle').textContent=x.title;$('playingSub').textContent=S.chapter.title;$('playerStatus').textContent='Preparing video…';$('video').poster=x.thumb||'';
@@ -196,16 +197,16 @@ async function playLecture(index){
    S.stream=stream;source='/video?url='+enc(stream);
   }
   if(request!==S.playRequest)return;
-  $('video').src=source;$('video').load();$('video').playbackRate=Number($('speedRange').value||1);
-  $('playerPlaceholder').classList.add('hidden');
-  if(!local)$('playerStatus').textContent='Ready';
   let savedProgress={};try{savedProgress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}')||{}}catch{}
   const resumeAt=Number(savedProgress[itemKey(x)]||0);
   const playerVideo=$('video');
-  playerVideo.addEventListener('loadedmetadata',()=>{if(request!==S.playRequest)return;if(resumeAt>5&&Number.isFinite(playerVideo.duration)&&resumeAt<playerVideo.duration-3){playerVideo.currentTime=resumeAt;toast('Resuming from '+formatWatchTime(resumeAt))}else if(resumeAt>5){playerVideo.currentTime=0}persistLectureProgress(true)},{once:true});
-  if(S.desiredPlaying)$('video').play().catch(()=>{});
+  playerVideo.addEventListener('loadedmetadata',()=>{if(request!==S.playRequest)return;if(resumeAt>5&&Number.isFinite(playerVideo.duration)&&resumeAt<playerVideo.duration-3){playerVideo.currentTime=resumeAt;toast('Resuming from '+formatWatchTime(resumeAt))}else if(resumeAt>5){playerVideo.currentTime=0}S.switchingLecture=false;persistLectureProgress(true)},{once:true});
+  playerVideo.src=source;playerVideo.load();playerVideo.playbackRate=Number($('speedRange').value||1);
+  $('playerPlaceholder').classList.add('hidden');
+  if(!local)$('playerStatus').textContent='Ready';
+  if(S.desiredPlaying)playerVideo.play().catch(()=>{});
   loadLectureResources(request);
- }catch(e){if(request!==S.playRequest)return;$('playerStatus').textContent=e.message;toast(e.message)}
+ }catch(e){if(request!==S.playRequest)return;S.switchingLecture=false;$('playerStatus').textContent=e.message;toast(e.message)}
  renderPlayerQueue()
 }
 function lectureNumber(title){
