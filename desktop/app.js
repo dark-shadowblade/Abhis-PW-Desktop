@@ -331,6 +331,16 @@ function moveQueued(id,direction){
  }
  S.queue=[...active,...waiting];saveQueue();renderQueue();processQueue();
 }
+function syncDownloadNavState(){
+ const nav=document.querySelector('.side [data-nav="downloads"]');
+ if(!nav)return;
+ const busy=S.queue.some(t=>['Queued','Starting download','Starting','Downloading'].includes(t.status));
+ const paused=!busy&&S.queue.some(t=>t.status==='Paused');
+ nav.classList.toggle('is-download-busy',busy);
+ nav.classList.toggle('is-download-paused',paused);
+ nav.setAttribute('aria-label',busy?'Downloads — download activity in progress':paused?'Downloads — download paused':'Downloads');
+ nav.title=busy?'A download is queued or in progress':paused?'A download is paused':'Downloads';
+}
 function renderQueue(){
  $('queueList').innerHTML=S.queue.length?S.queue.map(t=>{
   const progress=Number(t.progress||0),active=['Starting','Downloading','Paused'].includes(t.status),queued=t.status==='Queued';
@@ -339,6 +349,7 @@ function renderQueue(){
    :(t.status==='Paused'?'<button data-qresume="'+esc(t.id)+'">Resume</button>':active?'<button data-qpause="'+esc(t.id)+'">Pause</button>':'')+(active?'<button data-qcancel="'+esc(t.id)+'">×</button>':'<button data-qremove="'+esc(t.id)+'">×</button>');
   return '<div class="queueItem"><div class="queueInfo"><b>'+esc(t.title)+'</b><small>'+esc(t.category)+' · '+esc(t.status)+(t.total?' · '+Math.round((t.received||0)/1048576)+' / '+Math.round(t.total/1048576)+' MB':'')+(t.speed?' · '+(t.speed/1048576).toFixed(2)+' MB/s':'')+'</small><div class="downloadTrack"><i style="width:'+progress+'%"></i></div></div><span class="downloadPercent">'+progress+'%</span>'+controls+'</div>';
  }).join(''):'<div class="empty">No active downloads.</div>';
+ syncDownloadNavState();
  document.querySelectorAll('[data-qremove]').forEach(e=>e.onclick=()=>{S.queue=S.queue.filter(t=>String(t.id)!==e.dataset.qremove);saveQueue();renderQueue();processQueue()});
  document.querySelectorAll('[data-qtop]').forEach(e=>e.onclick=()=>moveQueued(e.dataset.qtop,'top'));
  document.querySelectorAll('[data-qup]').forEach(e=>e.onclick=()=>moveQueued(e.dataset.qup,'up'));
