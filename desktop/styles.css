@@ -649,3 +649,13 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
 .settingsVersion{max-width:680px;display:flex;justify-content:space-between;align-items:center;padding:12px 3px;color:#8994a8;font-size:11px}
 .settingsVersion span{color:#bcb2f2;font-weight:700}
 @media(max-width:680px){.apiSettingsCard{padding:17px}.apiSettingsActions>*{flex:1}.apiKeyField input{font-size:11px}}
+
+
+/* Home dashboard: two primary actions first, selected-batch subjects underneath */
+.homeTopOptions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0 20px}
+.homeTopOptions .currentBatchPanel,.homeTopOptions .continuePanel{min-width:0;min-height:142px;margin:0;padding:20px 21px;align-items:flex-start;flex-direction:column;justify-content:space-between;gap:14px}
+.homeTopOptions .currentBatchPanel h2,.homeTopOptions .continueCopy h2{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.homeTopOptions .currentBatchPanel .soft,.homeTopOptions .continuePanel .primary{min-height:38px;padding:9px 14px;border-radius:10px}
+.homeTopOptions .continuePanel{background:radial-gradient(ellipse at 85%,#37305f,#1c2030 72%);border-color:#403a61}
+.homeSubjectsPanel{margin-top:0}
+@media(max-width:760px){.homeTopOptions{grid-template-columns:1fr;gap:10px}.homeTopOptions .currentBatchPanel,.homeTopOptions .continuePanel{min-height:0;align-items:flex-start}.homeTopOptions .currentBatchPanel .soft,.homeTopOptions .continuePanel .primary{width:auto;max-width:100%}}
