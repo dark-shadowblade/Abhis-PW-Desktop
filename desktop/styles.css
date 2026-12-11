@@ -90,3 +90,36 @@
 .video:fullscreen .seekRow{margin-bottom:12px}
 .video:fullscreen .hudBottom{min-height:46px}
 @media(max-width:680px){.playerHud{padding:28px 9px 8px}.hudBottom{gap:5px}.hudLeft,.hudRight{gap:2px}.playerHud .iconBtn{width:31px;min-width:31px;height:33px;padding:5px}.playerHud .iconBtn svg{width:20px;height:20px}.volumeControl:hover .volumeSlider,.volumeControl:focus-within .volumeSlider{width:58px}.volumeSlider input{width:54px}.timeDisplay{font-size:10px;gap:3px}.speedMenu{right:-36px}.centerPlay{width:54px;height:54px}}
+
+/* Minimal premium player UI polish */
+.playerControls{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:12px 0 18px;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:linear-gradient(145deg,#1a202c,#151a25);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.playerControls #playerPosition{flex:1;text-align:center;color:#aab3c3;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.playerNavBtn,.playerDownloadBtn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:10px;font-size:11px;font-weight:650;letter-spacing:.01em;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.playerNavBtn{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);color:#dce2ed}
+.playerNavBtn:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);transform:translateY(-1px)}
+.playerNavBtn:disabled{opacity:.3;cursor:not-allowed}
+.playerNavBtn svg,.playerDownloadBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.playerDownloadBtn{background:#f4f5f7;color:#151922;border:1px solid #fff;box-shadow:0 2px 8px #0002}
+.playerDownloadBtn:hover{background:#fff;transform:translateY(-1px);box-shadow:0 5px 15px #0004}
+.playerDownloadBtn:active,.playerNavBtn:active{transform:translateY(0) scale(.97)}
+.playerControls button:focus-visible,.playerHud button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.backLink{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;margin:0 0 8px;border-radius:9px;color:#b8c1d1;font-size:12px;transition:background .15s,color .15s}
+.backLink:hover{background:rgba(255,255,255,.06);color:#fff}
+.playerHud .iconBtn{border-radius:50%;width:38px;height:38px;min-width:38px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);backdrop-filter:blur(8px)}
+.playerHud .iconBtn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.18);transform:scale(1.045)}
+.playerHud .iconBtn:active{transform:scale(.94)}
+.playerHud .textIcon{border-radius:9px;width:auto;min-width:43px;padding:0 10px;background:rgba(255,255,255,.075);font-variant-numeric:tabular-nums}
+.volumeControl{padding:0 3px;border-radius:20px;transition:background .18s}
+.volumeControl:hover,.volumeControl:focus-within{background:rgba(255,255,255,.08)}
+.centerPlay{width:68px;height:68px;border:1px solid rgba(255,255,255,.32);background:rgba(18,21,28,.68);box-shadow:0 8px 28px rgba(0,0,0,.32);transition:transform .18s,background .18s,box-shadow .18s}
+.centerPlay:hover{background:rgba(255,255,255,.18);box-shadow:0 10px 34px rgba(0,0,0,.4)}
+.speedMenu{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(20,24,32,.97);backdrop-filter:blur(18px);box-shadow:0 18px 55px rgba(0,0,0,.5)}
+.speedChoices button{border-radius:8px;transition:background .15s}
+.speedChoices button.selected{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.video{border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 40px rgba(0,0,0,.22)}
+.lectures{border-color:rgba(255,255,255,.07);background:linear-gradient(160deg,#191f2c,#151a25)}
+.lecture{transition:background .16s,border-color .16s; border:1px solid transparent}
+.lecture:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.06)}
+.lecture.selected{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.1)}
+.now h2{letter-spacing:-.025em}
+@media(max-width:680px){.playerControls{gap:6px;padding:8px}.playerNavBtn,.playerDownloadBtn{height:36px;padding:0 9px;gap:5px;font-size:10px}.playerControls #playerPosition{font-size:10px}.playerNavBtn svg,.playerDownloadBtn svg{width:14px;height:14px}.playerHud .iconBtn{width:33px;min-width:33px;height:34px}.centerPlay{width:56px;height:56px}}
