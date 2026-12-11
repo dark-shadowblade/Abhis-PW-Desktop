@@ -378,7 +378,7 @@ async function refreshDownloads(){
  try{S.downloads=await window.studyDownloads.list();S.downloadsLoaded=true;saveQueue();renderDownloads();if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}if(S.screen==='contents')renderContents()}
  catch(e){toast('Could not read downloads: '+e.message)}
 }
-async async function playDownloaded(d){
+async function playDownloaded(d){
  if(!d?.path)return toast('Downloaded file is missing');
  try{
   if(!S.downloadsLoaded)await refreshDownloads();
