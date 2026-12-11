@@ -299,7 +299,6 @@ async function processQueue(){
   saveQueue();renderQueue();toast('Download failed to start: '+(error.message||'Unknown error'));
   downloadProcessing=false;processQueue();return;
  }
- downloadProcessing=false;
 }
 function onDownloadProgress(data){
  const task=S.queue.find(t=>String(t.id)===String(data.id));if(!task)return;
@@ -310,6 +309,7 @@ function onDownloadProgress(data){
 }
 function onDownloadDone(data){
  const i=S.queue.findIndex(t=>String(t.id)===String(data.id));if(i<0)return;
+ downloadProcessing=false;
  const [task]=S.queue.splice(i,1);
  if(data.state==='completed'){
   task.status='Completed';task.progress=100;task.bytes=data.received||data.total||0;task.completed=Date.now();task.savedPath=data.path||'';
