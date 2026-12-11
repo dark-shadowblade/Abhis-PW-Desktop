@@ -503,3 +503,69 @@ body.sidebar-mini #settingsBtn{
 body.sidebar-mini #settingsBtn span{display:none!important}
 body.sidebar-mini #settingsBtn .iconSettings{width:21px!important;height:21px!important;flex-basis:21px!important}
 @media(prefers-reduced-motion:reduce){#settingsBtn,#settingsBtn .iconSettings{transition:none!important;animation:none!important}}
+
+
+/* Downloader controls: polished parallel limit and download filter dropdowns */
+.parallelLabel{
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  min-height:44px;
+  padding:6px 8px 6px 13px;
+  border:1px solid #343d52;
+  border-radius:13px;
+  background:linear-gradient(145deg,#202a3b,#191f2c);
+  color:#c5ccda;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+#parallelLimit,#downloadFilter{
+  appearance:none;
+  -webkit-appearance:none;
+  min-width:0;
+  min-height:34px;
+  padding:0 34px 0 12px;
+  border:1px solid #4a456d;
+  border-radius:9px;
+  outline:none;
+  color:#e8e4ff;
+  background-color:#302d49;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c8bfff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  font:700 11px inherit;
+  cursor:pointer;
+  transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+#parallelLimit{min-width:66px;text-align:center;padding-left:13px}
+#downloadFilter{
+  min-width:156px;
+  min-height:40px;
+  padding-left:13px;
+  border-color:#364258;
+  border-radius:11px;
+  background-color:#202a3b;
+  color:#e2e7f0;
+  font-size:12px;
+}
+#parallelLimit:hover,#downloadFilter:hover{border-color:#8e80d0;background-color:#383452}
+#parallelLimit:focus-visible,#downloadFilter:focus-visible{outline:2px solid #a99aff;outline-offset:2px;box-shadow:0 0 0 4px rgba(169,154,255,.12)}
+#parallelLimit option,#downloadFilter option{background:#1b2231;color:#edf0fa}
+#download_center .heading{align-items:center;flex-wrap:wrap;gap:14px}
+#download_center .heading h2{margin:0 auto 0 0}
+#download_center .heading .actions{margin:0;gap:8px}
+#downloads .heading{align-items:center;flex-wrap:wrap}
+#downloads .heading>div:first-child{min-width:140px}
+#downloads .heading>div:first-child p{margin:5px 0 0}
+#downloads .heading .actions{align-items:center;margin:0;gap:9px}
+@media(max-width:680px){
+  #download_center .heading,#downloads .heading{align-items:stretch}
+  #download_center .heading h2{width:100%}
+  .parallelLabel{justify-content:space-between;flex:1}
+  #parallelLimit{min-width:76px}
+  #download_center .heading .actions,#downloads .heading .actions{width:100%}
+  #download_center .heading .actions button{flex:1}
+  #downloadFilter{flex:1;width:100%;min-width:0}
+}
