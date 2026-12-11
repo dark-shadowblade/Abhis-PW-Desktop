@@ -1132,7 +1132,7 @@ main>section{padding-top:22px}
 }
 .materialItem{
   display:grid!important;
-  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 30px;
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr) 30px;
   grid-template-areas:"thumb title download";
   align-items:center!important;
   gap:10px!important;
@@ -1186,7 +1186,7 @@ main>section{padding-top:22px}
 @media(max-width:680px){
   .items:has(.materialItem){grid-template-columns:1fr}
   .materialItem{
-    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 30px;
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr) 30px;
     min-height:104px!important;
     gap:9px!important;
     padding:10px!important;
