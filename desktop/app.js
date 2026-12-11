@@ -163,7 +163,7 @@ function renderSubjects(){const stars=JSON.parse(localStorage.getItem('abhi_pw_s
 async function openSubject(x){S.subject=x;setScreen('chapters');$('chapterTitle').textContent=x.title;$('chaptersList').innerHTML='<div class="empty">Loading chapters…</div>';try{const d=await api('/batch/'+S.batch.id+'/subject/'+enc(x.id)+'/chapter');S.chapters=arr(d,['chapters','data','items']).map(v=>({id:ident(v),title:name(v),raw:v})).filter(v=>v.id);$('chaptersList').innerHTML=S.chapters.length?S.chapters.map((c,i)=>'<div class="item" data-ch="'+i+'"><span class="itemIcon">'+icon('file')+'</span><span class="itemMain"><b>'+esc(c.title)+'</b><small>Chapter</small></span><span>›</span></div>').join(''):'<div class="empty">No chapters found.</div>';document.querySelectorAll('[data-ch]').forEach(e=>e.onclick=()=>openChapter(S.chapters[+e.dataset.ch]))}catch(e){$('chaptersList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 const TYPES=[['videos','Lectures'],['notes','Notes'],['DppNotes','DPP notes'],['DppVideos','DPP videos']];
 async function openChapter(c,type=S.type){S.chapter=c;S.type=type;setScreen('contents');$('contentTitle').textContent=c.title;await loadContents(type)}
-async function loadContents(type){S.type=type;$('contentTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset-type===type));$('contentsList').innerHTML='<div class="empty">Loading '+esc(type)+'…</div>';try{const d=await api('/batch/'+S.batch.id+'/subject/'+enc(S.subject.id)+'/chapter/'+enc(S.chapter.id)+'/content?type='+enc(type));S.contents=arr(d,['contents','content','videos','notes','items','data']).map(x=>({id:ident(x),title:name(x),raw:x,thumb:findImage(x)})).filter(x=>x.id);renderContents()}catch(e){$('contentsList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+async function loadContents(type){S.type=type;S.contents=[];$('contentTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset-type===type));$('contentsList').innerHTML='<div class="empty">Loading '+esc(type)+'…</div>';try{const d=await api('/batch/'+S.batch.id+'/subject/'+enc(S.subject.id)+'/chapter/'+enc(S.chapter.id)+'/content?type='+enc(type));S.contents=arr(d,['contents','content','videos','notes','items','data']).map(x=>({id:ident(x),title:name(x),raw:x,thumb:findImage(x)})).filter(x=>x.id);renderContents()}catch(e){$('contentsList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 function cat(){return ({videos:'Lectures',notes:'Notes',DppNotes:'DPP',DppVideos:'DPP Videos'})[S.type]||'Lectures'}
 function itemKey(x){return [S.batch?.id,S.subject?.id,S.chapter?.id,x.id].join(':')}
 function contentAddedDate(raw){
@@ -210,7 +210,8 @@ async function playLecture(index){
   playerVideo.src=source;playerVideo.load();playerVideo.playbackRate=Number($('speedRange').value||1);
   $('playerPlaceholder').classList.add('hidden');
   if(!local)$('playerStatus').textContent='Ready';
-  if(S.desiredPlaying)playerVideo.play().catch(()=>{});
+  playerVideo.addEventListener('error',()=>{if(request!==S.playRequest)return;const code=playerVideo.error?.code||'unknown';$('playerStatus').textContent=(local?'Downloaded video':'Video')+' playback error (media code '+code+').';},{once:true});
+  if(S.desiredPlaying)playerVideo.play().catch(error=>{if(request!==S.playRequest)return;$('playerStatus').textContent=(local?'Downloaded video':'Video')+' could not start: '+error.message;toast('Playback failed: '+error.message)});
   loadLectureResources(request);
  }catch(e){if(request!==S.playRequest)return;S.switchingLecture=false;$('playerStatus').textContent=e.message;toast(e.message)}
  renderPlayerQueue()
