@@ -200,7 +200,7 @@ async function playLecture(index){
   let savedProgress={};try{savedProgress=JSON.parse(localStorage.getItem('abhi_pw_video_progress')||'{}')||{}}catch{}
   const resumeAt=Number(savedProgress[itemKey(x)]||0);
   const playerVideo=$('video');
-  playerVideo.addEventListener('loadedmetadata',()=>{if(request!==S.playRequest)return;if(resumeAt>5&&Number.isFinite(playerVideo.duration)&&resumeAt<playerVideo.duration-3){playerVideo.currentTime=resumeAt;toast('Resuming from '+formatWatchTime(resumeAt))}else if(resumeAt>5){playerVideo.currentTime=0}S.switchingLecture=false;persistLectureProgress(true)},{once:true});
+  playerVideo.addEventListener('loadedmetadata',()=>{if(request!==S.playRequest)return;if(resumeAt>5&&Number.isFinite(playerVideo.duration)&&resumeAt<playerVideo.duration-3){playerVideo.addEventListener('seeked',()=>{if(request!==S.playRequest)return;S.switchingLecture=false;persistLectureProgress(true)},{once:true});playerVideo.currentTime=resumeAt;toast('Resuming from '+formatWatchTime(resumeAt))}else{if(resumeAt>5)playerVideo.currentTime=0;S.switchingLecture=false;persistLectureProgress(true)}},{once:true});
   playerVideo.src=source;playerVideo.load();playerVideo.playbackRate=Number($('speedRange').value||1);
   $('playerPlaceholder').classList.add('hidden');
   if(!local)$('playerStatus').textContent='Ready';
