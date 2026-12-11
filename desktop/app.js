@@ -389,37 +389,32 @@ async function playDownloaded(d){
  if(!d?.path)return toast('Downloaded file is missing');
  try{
   if(!S.downloadsLoaded)await refreshDownloads();
-  const parts=String(d.itemKey||'').split(':');
-  const folder=String(d.folderPath||'').split(/[\\\\/]+/);
-  const batchId=parts[0]||d.batch?.id||'downloaded-batch';
-  const subjectId=parts[1]||d.subject?.id||'downloaded-subject';
-  const chapterId=parts[2]||d.chapter?.id||'downloaded-chapter';
-  const contentId=d.contentId||parts[3]||d.id||'downloaded-lecture';
+  // Resolve the latest disk record rather than relying on a stale list row.
+  const stored=S.downloads.find(item=>String(item.path)===String(d.path))||d;
+  const parts=String(stored.itemKey||'').split(':');
+  const folder=String(stored.folderPath||'').split(/[\\\\/]+/);
+  const batchId=parts[0]||stored.batch?.id||'downloaded-batch';
+  const subjectId=parts[1]||stored.subject?.id||'downloaded-subject';
+  const chapterId=parts[2]||stored.chapter?.id||'downloaded-chapter';
+  const contentId=stored.contentId||parts[3]||stored.id||'downloaded-lecture';
   const active=S.batch?.id===batchId?S.batch:null;
   const saved=S.saved.find(x=>x.id===batchId);
-  S.batch=active||d.batch||saved||{id:batchId,name:folder[0]||'Downloaded batch'};
-  S.subject=d.subject?.id===subjectId?d.subject:{id:subjectId,title:folder[1]||'Downloaded subject'};
-  S.chapter=d.chapter?.id===chapterId?d.chapter:{id:chapterId,title:folder[2]||'Downloaded chapter'};
+  S.batch=active||stored.batch||saved||{id:batchId,name:folder[0]||'Downloaded batch'};
+  S.subject=stored.subject?.id===subjectId?stored.subject:{id:subjectId,title:folder[1]||'Downloaded subject'};
+  S.chapter=stored.chapter?.id===chapterId?stored.chapter:{id:chapterId,title:folder[2]||'Downloaded chapter'};
+  S.type=stored.type||(stored.category==='DPP Videos'?'DppVideos':'videos');
   localStorage.setItem('abhi_pw_active_batch',JSON.stringify(S.batch));
-  const type=d.type||(d.category==='DPP Videos'?'DppVideos':'videos');
-  await loadContents(type);
-  let index=S.contents.findIndex(x=>String(x.id)===String(contentId));
-  if(index<0){
-   const title=d.title||d.filename||'Downloaded lecture';
-   const synthetic={id:String(contentId),title,raw:{},thumb:d.thumbnail||''};
-   S.contents=[synthetic];
-   index=0;
-  }
-  // Ensure the selected downloaded file is matched locally even for older
-  // download records whose itemKey was not persisted.
-  const selected=S.contents[index];
-  if(!S.downloads.some(item=>item.path===d.path&&item.video)){
-   S.downloads.unshift({...d,video:true,itemKey:itemKey(selected),contentId:selected.id});
-  }else if(!d.itemKey){
-   const record=S.downloads.find(item=>item.path===d.path);
-   if(record)record.itemKey=itemKey(selected);
-  }
-  await playLecture(index);
+
+  // Do not call the online contents API to open a file already on this device.
+  const selected={id:String(contentId),title:stored.title||stored.filename||'Downloaded lecture',raw:{},thumb:stored.thumbnail||''};
+  S.contents=[selected];
+  S.current=0;
+  const record=S.downloads.find(item=>String(item.path)===String(stored.path));
+  const localRecord={...stored,video:true,itemKey:itemKey(selected),contentId:selected.id,type:S.type};
+  if(record)Object.assign(record,localRecord);
+  else S.downloads.unshift(localRecord);
+  saveQueue();
+  await playLecture(0);
  }catch(e){
   toast('Could not open downloaded lecture: '+(e.message||'Unknown error'));
  }
