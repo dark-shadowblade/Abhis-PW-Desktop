@@ -555,7 +555,7 @@ function fmtTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return '0:00';
 let hudTimer=null;
 function revealPlayerHud(){
  playerBox.classList.add('showHud');clearTimeout(hudTimer);
- if(!video.paused)hudTimer=setTimeout(()=>playerBox.classList.remove('showHud'),4500);
+ if(!video.paused)hudTimer=setTimeout(()=>playerBox.classList.remove('showHud'),2000);
 }
 playerBox.addEventListener('mousemove',revealPlayerHud);
 // A tap/click on the video surface toggles playback immediately, including the first touch.
