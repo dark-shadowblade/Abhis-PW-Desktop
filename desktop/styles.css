@@ -396,13 +396,26 @@ body.sidebar-collapsed .side .nav{justify-content:center}
 body.sidebar-collapsed .side .nav .navIcon{flex:0 0 22px}
 @media(prefers-reduced-motion:reduce){.side .nav,.side .nav .navIcon{transition:none!important}.side .nav:hover .navIcon,.side .nav.active .iconDownloader{animation:none!important;transform:none!important}}
 
-/* Downloader uses the familiar arrow-into-tray download glyph */
+/* Downloader arrow animates on hover immediately, not only when selected */
 .side .nav .iconDownloader{overflow:visible}
-.side .nav:hover .iconDownloader path:first-child{animation:classicDownloadDrop .7s ease-in-out infinite}
-.side .nav.active .iconDownloader path:first-child{animation:classicDownloadDrop 1.5s ease-in-out infinite}
-.side .nav:hover .iconDownloader{animation:none}
-@keyframes classicDownloadDrop{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
-@media(prefers-reduced-motion:reduce){.side .nav:hover .iconDownloader path:first-child,.side .nav.active .iconDownloader path:first-child{animation:none!important}}
+.side .nav .iconDownloader .downloadArrow{
+ transform-box:fill-box;
+ transform-origin:center;
+}
+.side .nav[data-nav="download_center"]:hover .iconDownloader .downloadArrow{
+ animation:classicDownloadDrop .7s ease-in-out infinite!important;
+}
+.side .nav[data-nav="download_center"].active .iconDownloader .downloadArrow{
+ animation:classicDownloadDrop 1.5s ease-in-out infinite;
+}
+@keyframes classicDownloadDrop{
+ 0%,100%{transform:translateY(-1px)}
+ 50%{transform:translateY(3px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .side .nav[data-nav="download_center"]:hover .iconDownloader .downloadArrow,
+ .side .nav[data-nav="download_center"].active .iconDownloader .downloadArrow{animation:none!important}
+}
 
 /* Keep the sidebar collapse control anchored at the top-left of the content header */
 header{position:relative;justify-content:flex-start;gap:12px}
