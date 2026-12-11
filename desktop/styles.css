@@ -1040,11 +1040,11 @@ main>section{padding-top:22px}
 .androidDownload svg{width:15px;height:15px;stroke:currentColor;fill:none}
 .androidCenterControls{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:28px;pointer-events:none}
 .androidCenterControls button{pointer-events:auto}
-.androidCenterControls .centerPlay{position:static;left:auto;top:auto;transform:none;opacity:1;pointer-events:auto;width:62px;height:62px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.94);color:#111827;border:0;box-shadow:0 8px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
-.androidCenterControls .centerPlay:hover{background:#fff;transform:scale(1.06)}
+.androidCenterControls .centerPlay{position:static;left:auto;top:auto;transform:none;opacity:1;pointer-events:auto;width:66px;height:66px;display:grid;place-items:center;border-radius:50%;background:rgba(18,22,29,.30);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 22px rgba(0,0,0,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:background .18s,border-color .18s,transform .18s}
+.androidCenterControls .centerPlay:hover{background:rgba(18,22,29,.48);border-color:rgba(255,255,255,.48);transform:scale(1.07)}
 .androidCenterControls .centerPlay svg{width:28px;height:28px;fill:currentColor;stroke:none}
-.androidSkip{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(12,16,23,.48);color:#fff;backdrop-filter:blur(8px);cursor:pointer;transition:background .16s,transform .16s}
-.androidSkip:hover{background:rgba(255,255,255,.2);transform:scale(1.06)}
+.androidSkip{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(18,22,29,.22);color:#fff;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 3px 16px rgba(0,0,0,.12);cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.androidSkip:hover{background:rgba(18,22,29,.42);border-color:rgba(255,255,255,.42);transform:scale(1.07)}
 .androidSkip svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .androidSkip svg text{fill:currentColor;stroke:none;font-size:7px;font-weight:700}
 .androidPlayerHud{z-index:7;padding:38px 17px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:1;transition:opacity .2s}
