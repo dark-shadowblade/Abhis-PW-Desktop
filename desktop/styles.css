@@ -171,3 +171,15 @@ body.queue-mini .lectures h3{justify-content:center;margin:0}
 body.queue-mini .lectures h3 span,body.queue-mini #playerQueue{display:none}
 body.queue-mini .queueToggle svg{transform:rotate(180deg)}
 @media(max-width:680px){body.sidebar-mini .side{display:none}body.queue-mini .playerGrid{display:flex}body.queue-mini .lectures{width:100%;max-height:54px;min-height:54px;order:2}body.queue-mini .lectures h3{justify-content:flex-end}body.queue-mini .lectures h3 span{display:none}}
+
+/* My batches: active selection and remove actions */
+.savedBatchCard{cursor:default;display:flex;flex-direction:column;min-width:0}
+.savedBatchCard .cover{width:100%}
+.savedBatchStatus{min-height:28px;display:flex;align-items:center;margin-top:8px}
+.currentBatchTag,.mutedBatchTag{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:750}
+.currentBatchTag{color:#76e8ad;background:#123c2d;border:1px solid #27865b}
+.mutedBatchTag{color:#aab4c5;background:#252e3d;border:1px solid #374256}
+.savedBatchActions{display:flex;gap:8px;margin-top:10px}
+.savedBatchActions button{flex:1;min-width:0}
+.savedBatchActions .soft{color:#ffaaaa;border-color:rgba(255,120,120,.18)}
+.savedBatchActions .soft:hover{background:rgba(150,45,55,.2);border-color:rgba(255,120,120,.35)}
