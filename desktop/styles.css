@@ -347,11 +347,11 @@ button svg{flex-shrink:0}
 .materialItem{cursor:pointer;position:relative;transition:background .16s,border-color .16s,transform .16s}
 .materialItem:hover{background:rgba(169,154,255,.075);border-color:rgba(169,154,255,.2)}
 .materialItem:focus-visible{outline:2px solid #b9adff;outline-offset:3px}
-.downloadMaterialBtn{width:42px;min-width:42px;height:42px;display:grid;place-items:center;padding:0!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;background:rgba(255,255,255,.06)!important;color:#dce3ef!important;box-shadow:none!important}
-.downloadMaterialBtn .uiIcon{width:19px;height:19px}
-.downloadMaterialBtn:hover{background:rgba(169,154,255,.17)!important;border-color:rgba(169,154,255,.3)!important}
-.downloadMaterialBtn.isDownloaded{background:#123d2b!important;color:#70e8a7!important;border-color:#27865b!important}
-.downloadMaterialBtn.isDownloaded:hover{background:#174d37!important}
+.downloadMaterialBtn{width:30px;min-width:30px;height:30px;display:grid;place-items:center;padding:0!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:50%!important;background:rgba(255,255,255,.055)!important;color:#c7cfdd!important;box-shadow:none!important;align-self:center;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.downloadMaterialBtn .uiIcon{width:15px;height:15px}
+.downloadMaterialBtn:hover{background:rgba(169,154,255,.18)!important;border-color:rgba(169,154,255,.34)!important;color:#e4ddff!important;transform:scale(1.06)}
+.downloadMaterialBtn.isDownloaded{background:rgba(28,151,91,.13)!important;color:#70e8a7!important;border-color:rgba(39,134,91,.38)!important}
+.downloadMaterialBtn.isDownloaded:hover{background:rgba(28,151,91,.22)!important}
 .materialItem .itemMain{min-width:0}
 .materialItem .itemMain small{line-height:1.5}
 
