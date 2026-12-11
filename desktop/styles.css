@@ -571,21 +571,22 @@ body.sidebar-mini #settingsBtn .iconSettings{width:21px!important;height:21px!im
 }
 
 
-/* Put the sidebar collapse control directly beside the Home navigation item */
+/* Keep the sidebar expand/collapse control directly above the Home navigation item */
 header .sidebarMenuBtn{display:none!important}
-.homeNavRow{display:flex;align-items:center;gap:5px;width:100%;min-width:0}
-.homeNavRow>[data-nav="home"]{flex:1 1 auto;min-width:0}
+.homeNavRow{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;min-width:0}
+.homeNavRow>[data-nav="home"]{width:100%;flex:0 0 auto;min-width:0}
 .homeNavRow .sidebarMenuBtn{
-  display:grid!important;place-items:center;flex:0 0 38px;width:38px;height:42px;
-  min-width:38px!important;margin:0;padding:0!important;border:1px solid transparent!important;
-  border-radius:11px!important;background:transparent!important;color:#9da8bc!important;
-  box-shadow:none!important;cursor:pointer;transition:background .18s,border-color .18s,color .18s;
+  display:grid!important;place-items:center;align-self:flex-start;flex:0 0 34px;
+  width:38px;height:34px;min-width:38px!important;margin:0 0 2px 0;padding:0!important;
+  border:1px solid transparent!important;border-radius:10px!important;
+  background:transparent!important;color:#9da8bc!important;box-shadow:none!important;
+  cursor:pointer;transition:background .18s,border-color .18s,color .18s;
 }
 .homeNavRow .sidebarMenuBtn:hover{background:#29283d!important;border-color:#403b5d!important;color:#e5deff!important;transform:none!important}
 .homeNavRow .sidebarMenuBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-body.sidebar-collapsed .homeNavRow{flex-direction:column;gap:4px}
+body.sidebar-collapsed .homeNavRow{align-items:center;gap:4px}
 body.sidebar-collapsed .homeNavRow>[data-nav="home"]{width:100%;flex:0 0 46px}
-body.sidebar-collapsed .homeNavRow .sidebarMenuBtn{flex-basis:34px;width:100%;height:34px;min-height:34px!important}
+body.sidebar-collapsed .homeNavRow .sidebarMenuBtn{align-self:center;flex-basis:34px;width:38px;height:34px;min-height:34px!important}
 body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
 /* A single redesigned Settings control in the top-right header */
 #keyBtn.headerSettings{
