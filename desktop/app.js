@@ -182,10 +182,11 @@ function contentAddedDate(raw){
  return 'Added '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 }
 function contentVideoLength(raw){
- const keys=['duration','videoDuration','video_duration','durationSeconds','duration_seconds','length','lengthSeconds','length_seconds','timeDuration','time_duration'];
- const find=(v,depth=0)=>{if(!v||typeof v!=='object'||depth>5)return null;for(const k of keys){if(v[k]!=null&&v[k]!==''&&v[k]!==0)return v[k]}for(const child of Object.values(v)){const got=find(child,depth+1);if(got!=null)return got}return null};
+ // Android backup reads the API's duration field directly (first(obj, "duration", "date", "topic")).
+ // Prefer that exact value; only format it when the API supplies a numeric duration.
+ const find=(v,depth=0)=>{if(!v||typeof v!=='object'||depth>5)return null;if(v.duration!=null&&v.duration!==''&&v.duration!==0)return v.duration;for(const child of Object.values(v)){const got=find(child,depth+1);if(got!=null)return got}return null};
  const value=find(raw);if(value==null)return '';
- if(typeof value==='string'&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(value.trim()))return value.trim();
+ if(typeof value==='string'&&!/^\d+(?:\.\d+)?$/.test(value.trim()))return value.trim();
  let n=Number(value);if(!Number.isFinite(n)||n<=0)return '';
  if(n>1e6)n/=1000;n=Math.floor(n);
  const h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=n%60;
