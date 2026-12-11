@@ -414,9 +414,31 @@ document.querySelectorAll('[data-nav]').forEach(e=>e.onclick=()=>{const target=e
 function placeSidebarToggle(collapsed){const toggle=$('sidebarToggle');const target=collapsed?document.querySelector('.homeNavRow'):document.querySelector('.brand');if(target&&toggle.parentElement!==target){if(collapsed)target.insertBefore(toggle,target.firstChild);else target.appendChild(toggle)}toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');toggle.title=collapsed?'Expand sidebar':'Collapse sidebar'}$('sidebarToggle').onclick=()=>{const collapsed=document.body.classList.toggle('sidebar-collapsed');localStorage.setItem('abhi_pw_sidebar_collapsed',collapsed?'1':'0');placeSidebarToggle(collapsed)};const initiallyCollapsed=localStorage.getItem('abhi_pw_sidebar_collapsed')==='1';if(initiallyCollapsed)document.body.classList.add('sidebar-collapsed');placeSidebarToggle(initiallyCollapsed);$('keyBtn').onclick=()=>setScreen('settings');$('openSettings').onclick=()=>{keyModal(false);setScreen('settings')};$('generate').onclick=generateKey;$('verify').onclick=verifyKey;$('apiKey').addEventListener('paste',()=>setTimeout(scheduleKeyVerification,0));$('apiKey').addEventListener('keydown',e=>{if(e.key==='Enter')verifyKey()});$('toggleApiKey').onclick=()=>{const field=$('apiKey'),show=field.type==='password';field.type=show?'text':'password';$('toggleApiKey').setAttribute('aria-label',show?'Hide API key':'Show API key');$('toggleApiKey').textContent=show?'Hide':'Show'};$('backBtn').onclick=back;$('batchSearch').oninput=()=>{const q=$('batchSearch').value.trim();$('clearBatchSearch').hidden=!q;clearTimeout(batchSearchTimer);batchSearchRun++;if(!q){$('allBatchList').innerHTML='<div class="empty">Start typing to search batches.</div>';return}const scheduledRun=batchSearchRun;$('allBatchList').innerHTML='<div class="empty">Searching batches…</div>';batchSearchTimer=setTimeout(()=>{if(scheduledRun===batchSearchRun)searchBatches()},300)};$('clearBatchSearch').onclick=()=>{clearTimeout(batchSearchTimer);batchSearchRun++;$('batchSearch').value='';$('clearBatchSearch').hidden=true;S.batches=[];S.page=0;$('allBatchList').innerHTML='<div class="empty">Start typing to search batches.</div>';$('batchPageInfo').textContent='Type to search';$('nextBatchPage').disabled=true;$('batchSearch').focus()};$('batchSearch').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(batchSearchTimer);searchBatches()}};$('nextBatchPage').onclick=()=>{if(S.page<S.totalPages)searchBatches(false)};$('prevBatchPage').onclick=()=>{};$('addBatch').onclick=async()=>{const id=$('manualBatchId').value.trim();if(!id)return;if(!S.key){keyModal(true);toast('Connect your API key first');return}const button=$('addBatch');if(button.disabled)return;button.disabled=true;const oldLabel=button.textContent;button.textContent='Fetching batch…';try{const b=await fetchBatchDetails(id);const index=S.saved.findIndex(x=>String(x.id)===String(id));if(index>=0)S.saved[index]={...S.saved[index],...b};else S.saved=[...S.saved,b];saveSaved();$('manualBatchId').value='';renderMyBatches();toast(index>=0?'Batch details updated':'Added '+b.name+' to My batches')}catch(e){toast('Could not add batch: '+(e.message||'Unknown error'))}finally{button.disabled=false;button.textContent=oldLabel}};$('contentTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>loadContents(b.dataset.type));$('prevVideo').onclick=()=>{if(S.current<S.contents.length-1)playLecture(S.current+1)};$('nextVideo').onclick=()=>{if(S.current>0)playLecture(S.current-1)};$('speedRange').oninput=e=>{video.playbackRate=Number(e.target.value);syncPlayerUI()};const PLAYER_ICONS={play:'<svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>',volume:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>',mute:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'};
 const video=$('video'),playerBox=document.querySelector('.video');
 async function toggleVideoPlayback(){
- if(!video.currentSrc||video.readyState<2){S.desiredPlaying=!S.desiredPlaying;playerBox.classList.add('buffering');playerBox.classList.toggle('paused',!S.desiredPlaying);playerBox.classList.toggle('playing',S.desiredPlaying);revealPlayerHud();return}
- if(!video.paused&&!video.ended){S.desiredPlaying=false;video.pause();return}
- S.desiredPlaying=true;try{playerBox.classList.add('buffering');await video.play()}catch(err){playerBox.classList.remove('buffering');toast(err?.message||'Could not start video playback')}
+ // While a source is being prepared, update the requested state; canplay will
+ // apply it once the browser has enough data. Do not treat ordinary buffering
+ // as an unloaded source: video.pause() must still respond immediately.
+ if(!video.currentSrc||S.sourceLoading){
+  S.desiredPlaying=!S.desiredPlaying;
+  if(!S.desiredPlaying)video.pause();
+  playerBox.classList.toggle('buffering',S.desiredPlaying);
+  playerBox.classList.toggle('paused',!S.desiredPlaying);
+  playerBox.classList.toggle('playing',S.desiredPlaying);
+  revealPlayerHud();
+  return;
+ }
+ if(!video.paused&&!video.ended){
+  S.desiredPlaying=false;
+  video.pause();
+  return;
+ }
+ S.desiredPlaying=true;
+ try{
+  playerBox.classList.add('buffering');
+  await video.play();
+ }catch(err){
+  playerBox.classList.remove('buffering');
+  if(err?.name!=='AbortError')toast(err?.message||'Could not start video playback');
+ }
 }
 function fmtTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return '0:00';const s=Math.floor(seconds);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 let hudTimer=null;
