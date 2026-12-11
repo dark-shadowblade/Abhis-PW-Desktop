@@ -612,3 +612,15 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
   #keyBtn.headerSettings svg{width:20px;height:20px}
 }
 @media(prefers-reduced-motion:reduce){.homeNavRow .sidebarMenuBtn,#keyBtn.headerSettings,#keyBtn.headerSettings svg{transition:none!important}}
+
+
+/* Touch-friendly YouTube-style player controls */
+@media (pointer:coarse){
+  .video .playerHud{padding-bottom:max(14px,env(safe-area-inset-bottom));}
+  .video .volumeSlider{width:72px;overflow:visible;}
+  .video .volumeSlider input{width:68px;}
+  .video .seekWrap{height:28px;}
+  .video .seekWrap input[type=range]{height:28px;}
+  .video .playerHud button,.video .centerPlay{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+}
+.video .playerHud button,.video .playerHud input[type=range]{-webkit-user-select:none;user-select:none;}
