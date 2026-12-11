@@ -417,23 +417,31 @@ async function playDownloaded(d){
   toast('Could not open downloaded lecture: '+(e.message||'Unknown error'));
  }
 }
+const selectedDownloadPaths=new Set();
+function downloadPathKey(d){return String(d?.path||'')}
 function renderDownloads(){
  const filter=$('downloadFilter')?.value||'All';
  const visible=filter==='All'?S.downloads:S.downloads.filter(d=>d.category===filter);
  const total=S.downloads.reduce((n,d)=>n+Number(d.bytes||0),0);
+ const selected=visible.filter(d=>selectedDownloadPaths.has(downloadPathKey(d)));
  $('downloadStorage').textContent=S.downloads.length+' files · '+(total/1048576).toFixed(1)+' MB';
- $('downloadHistory').innerHTML=visible.length?visible.map((d,i)=>'<div class="item"><span class="itemIcon">'+(d.video?icon('play'):'PDF')+'</span><span class="itemMain"><b>'+esc(d.title||d.filename)+'</b><small>'+esc(d.category||'Downloads')+' · '+(d.bytes?Math.round(d.bytes/1048576)+' MB':'Saved')+' · '+esc(d.folderPath||'Mine Study')+'</small></span><button class="soft" data-dopen="'+i+'">Open</button><button class="soft" data-ddelete="'+i+'">Delete</button></div>').join(''):'<div class="empty">No '+(filter==='All'?'':esc(filter.toLowerCase())+' ')+'downloads found on this device.</div>';
+ const selectAll=$('selectAllDownloads');if(selectAll){selectAll.checked=visible.length>0&&selected.length===visible.length;selectAll.indeterminate=selected.length>0&&selected.length<visible.length}
+ $('selectedDownloadCount').textContent=selectedDownloadPaths.size+' selected';
+ $('deleteSelectedDownloads').disabled=selectedDownloadPaths.size===0;
+ $('deleteAllDownloads').disabled=S.downloads.length===0;
+ $('downloadHistory').innerHTML=visible.length?visible.map((d,i)=>'<div class="item downloadManagerItem"><label class="downloadSelect"><input type="checkbox" data-dselect="'+i+'" '+(selectedDownloadPaths.has(downloadPathKey(d))?'checked':'')+' aria-label="Select '+esc(d.title||d.filename)+'"></label><span class="itemIcon">'+(d.video?icon('play'):'PDF')+'</span><span class="itemMain"><b>'+esc(d.title||d.filename)+'</b><small>'+esc(d.category||'Downloads')+' · '+(d.bytes?Math.round(d.bytes/1048576)+' MB':'Saved')+' · '+esc(d.folderPath||'Mine Study')+'</small></span><button class="soft" data-dopen="'+i+'">Open</button><button class="soft" data-ddelete="'+i+'">Delete</button></div>').join(''):'<div class="empty">No '+(filter==='All'?'':esc(filter.toLowerCase())+' ')+'downloads found on this device.</div>';
+ document.querySelectorAll('[data-dselect]').forEach(e=>e.onchange=()=>{const d=visible[+e.dataset.dselect];if(e.checked)selectedDownloadPaths.add(downloadPathKey(d));else selectedDownloadPaths.delete(downloadPathKey(d));renderDownloads()});
  document.querySelectorAll('[data-dopen]').forEach(e=>e.onclick=()=>{const d=visible[+e.dataset.dopen];if(d.video){playDownloaded(d);return}window.studyDownloads?.open(d.path)});
- document.querySelectorAll('[data-ddelete]').forEach(e=>e.onclick=async()=>{const d=visible[+e.dataset.ddelete];if(!confirm('Permanently delete "'+(d.title||d.filename)+'"?'))return;const result=await window.studyDownloads?.delete(d.path);if(result?.ok){
-  const normalise=p=>String(p||'').split('\\\\').join('/').replace(/\/+$/,'').toLowerCase();
-  S.downloads=S.downloads.filter(x=>normalise(x.path)!==normalise(d.path));
-  if(S.downloadedCurrent?.path&&normalise(S.downloadedCurrent.path)===normalise(d.path))S.downloadedCurrent=null;
-  saveQueue();renderDownloads();
-  if(S.screen==='contents')renderContents();
-  if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}
-  await refreshDownloads();
-  toast('Downloaded file deleted');
- }else toast(result?.error||'Could not delete file')});
+ document.querySelectorAll('[data-ddelete]').forEach(e=>e.onclick=()=>deleteDownloadedFiles([visible[+e.dataset.ddelete]]));
+}
+async function deleteDownloadedFiles(items){
+ const valid=items.filter(d=>d?.path);if(!valid.length)return;
+ const label=valid.length===S.downloads.length?'all downloaded files':valid.length+' selected file(s)';
+ if(!confirm('Permanently delete '+label+'? This cannot be undone.'))return;
+ let removed=0,failed=0;
+ for(const d of valid){const result=await window.studyDownloads?.delete(d.path);if(result?.ok){removed++;selectedDownloadPaths.delete(downloadPathKey(d));const norm=p=>String(p||'').replace(/\\\\/g,'/').replace(/\\/g,'/').replace(/\\/+$/,'').toLowerCase();S.downloads=S.downloads.filter(x=>norm(x.path)!==norm(d.path));if(S.downloadedCurrent?.path&&norm(S.downloadedCurrent.path)===norm(d.path))S.downloadedCurrent=null}else failed++}
+ saveQueue();renderDownloads();if(S.screen==='contents')renderContents();if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}await refreshDownloads();
+ toast(removed+' file(s) deleted'+(failed?' · '+failed+' failed':''));
 }
 function renderMyBatches(){
  const activeId=S.batch?.id||(()=>{try{return JSON.parse(localStorage.getItem('abhi_pw_active_batch')||'null')?.id||''}catch{return ''}})();
@@ -550,7 +558,7 @@ $('speedMenu').addEventListener('click',e=>{const b=e.target.closest('[data-spee
 document.addEventListener('click',e=>{if(!e.target.closest('.speedMenuWrap'))$('speedMenu').classList.add('hidden')});
 syncPlayerUI();
 
-$('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(!x)return;if(findDownloadedLecture(x)){toast('This lecture is already downloaded and available offline');updatePlayerDownloadButton();return}downloadItem(x)};$('clearQueue').onclick=()=>{S.queue=S.queue.filter(t=>!['Queued'].includes(t.status)&&!String(t.status).startsWith('Failed'));saveQueue();renderQueue()};$('cancelAll').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const active=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status));await Promise.all(active.map(t=>window.studyDownloads?.cancel(String(t.id)).catch?.(()=>null)));S.queue=[];S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=refreshDownloads;$('downloadFilter').onchange=renderDownloads;$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};
+$('downloadCurrent').onclick=()=>{const x=S.contents[S.current];if(!x)return;if(findDownloadedLecture(x)){toast('This lecture is already downloaded and available offline');updatePlayerDownloadButton();return}downloadItem(x)};$('clearQueue').onclick=()=>{S.queue=S.queue.filter(t=>!['Queued'].includes(t.status)&&!String(t.status).startsWith('Failed'));saveQueue();renderQueue()};$('cancelAll').onclick=async()=>{if(S.clearingQueue)return;S.clearingQueue=true;const active=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status));await Promise.all(active.map(t=>window.studyDownloads?.cancel(String(t.id)).catch?.(()=>null)));S.queue=[];S.clearingQueue=false;saveQueue();renderQueue();processQueue()};$('parallelLimit').value=String(Number(localStorage.getItem('abhi_pw_parallel')||3));$('parallelLimit').onchange=e=>{const limit=Math.max(1,Math.min(5,Number(e.target.value)||1));localStorage.setItem('abhi_pw_parallel',String(limit));processQueue()};$('refreshDownloads').onclick=refreshDownloads;$('downloadFilter').onchange=()=>{selectedDownloadPaths.clear();renderDownloads()};$('selectAllDownloads').onchange=e=>{const filter=$('downloadFilter')?.value||'All';const visible=filter==='All'?S.downloads:S.downloads.filter(d=>d.category===filter);visible.forEach(d=>{if(e.target.checked)selectedDownloadPaths.add(downloadPathKey(d));else selectedDownloadPaths.delete(downloadPathKey(d))});renderDownloads()};$('deleteSelectedDownloads').onclick=()=>deleteDownloadedFiles(S.downloads.filter(d=>selectedDownloadPaths.has(downloadPathKey(d))));$('deleteAllDownloads').onclick=()=>deleteDownloadedFiles([...S.downloads]);$('clearApiKey').onclick=()=>{S.key='';localStorage.removeItem('abhi_pw_key');localStorage.removeItem('abhi_pw_expiry');connected(false);$('apiKey').value='';$('keyStatus').textContent='Saved API key cleared.';toast('API key cleared')};
 loadSaved();try{S.batch=JSON.parse(localStorage.getItem('abhi_pw_active_batch')||'null')}catch{S.batch=null}try{S.queue=JSON.parse(localStorage.getItem('abhi_pw_queue')||'[]');S.downloads=JSON.parse(localStorage.getItem('abhi_pw_downloads')||'[]');S.queue.forEach(t=>{if(['Starting','Downloading','Paused'].includes(t.status))t.status='Queued'})}catch{}renderQueue();
 if(window.studyDownloads){refreshDownloads();window.studyDownloads.onProgress(onDownloadProgress);window.studyDownloads.onDone(onDownloadDone);}
 const saved=localStorage.getItem('abhi_pw_key');if(saved){S.key=saved;if($('apiKey'))$('apiKey').value=saved;connected(true);renderHome()}else{connected(false);keyModal(true)}
