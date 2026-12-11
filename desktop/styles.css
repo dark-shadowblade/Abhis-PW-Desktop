@@ -806,3 +806,11 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
  #player .playerBelowGrid{grid-template-columns:minmax(0,1fr);gap:12px}
  #player .playerBelowGrid>aside{max-height:360px;padding:13px}
 }
+
+/* Clear control for the Search batches field */
+.batchSearchWrap{position:relative;flex:1;min-width:0;display:flex}
+.batchSearchWrap input{width:100%;padding-right:42px}
+.batchSearchClear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:5px}
+.batchSearchClear:hover{background:#30394a;color:#fff}
+.batchSearchClear[hidden]{display:none}
+.batchSearchClear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
