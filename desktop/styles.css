@@ -628,3 +628,24 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
 
 /* Home batch subjects */
 .homeSubjectsPanel{margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.homeSubjectsHeader{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}.homeSubjectsHeader small{font-size:10px;letter-spacing:.12em;color:var(--muted)}.homeSubjectsHeader h2{font-size:17px;margin:5px 0 0}.homeSubjectsHeader>span{font-size:11px;color:var(--muted)}.homeSubjectsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}.homeSubjectCard{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;padding:12px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;border-radius:11px!important;color:var(--text)!important;cursor:pointer;transition:border-color .15s,transform .15s}.homeSubjectCard:hover{border-color:var(--accent)!important;transform:translateY(-1px)}.homeSubjectCard>span:nth-child(2){flex:1;font-size:12px;font-weight:650;line-height:1.35}.homeSubjectCard>b{font-size:19px;color:var(--muted)}.homeSubjectIcon{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;background:#7c9cff18;color:var(--accent)}.homeSubjectIcon svg{width:18px;height:18px}.homeSubjectsEmpty{padding:16px;color:var(--muted);font-size:12px;background:var(--panel2);border-radius:10px}@media(max-width:600px){.homeSubjectsPanel{padding:13px}.homeSubjectsHeader{align-items:start;flex-direction:column}.homeSubjectsList{grid-template-columns:1fr}}
+
+
+/* Streamlined API settings */
+.apiSettingsCard{max-width:680px;padding:22px 24px}
+.apiSettingsHeading{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.apiKeyBadge{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#393452;color:#c5baff;font-size:25px}
+.apiSettingsHeading h3{margin:0 0 4px}
+.apiSettingsHeading p{margin:0}
+.apiSettingsCard>label{margin:0 0 8px;font-weight:700;color:#dce2ef}
+.apiKeyField{display:flex;align-items:center;gap:9px;min-width:0;background:#111722;border:1px solid #3a465b;border-radius:11px;padding:0 10px;color:#b9adff}
+.apiKeyField:focus-within{border-color:#a99aff;box-shadow:0 0 0 3px #a99aff20}
+.apiKeyField>span{font-size:18px}
+.apiKeyField input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:13px 2px!important;color:#f5f2ff!important;font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+.apiKeyField button{background:#293247;border:1px solid #3c4961;border-radius:8px;padding:7px 10px;color:#d9d1ff;font-size:11px}
+.apiSettingsActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.apiSettingsActions #verify{border-color:#5a527f;color:#e3dcff}
+.keyStatus{min-height:18px;margin:10px 0 0!important;font-size:11px!important}
+.keyStatus.checking{color:#c7baff}.keyStatus.success{color:#71d6a8}.keyStatus.error{color:#ff9292}
+.settingsVersion{max-width:680px;display:flex;justify-content:space-between;align-items:center;padding:12px 3px;color:#8994a8;font-size:11px}
+.settingsVersion span{color:#bcb2f2;font-weight:700}
+@media(max-width:680px){.apiSettingsCard{padding:17px}.apiSettingsActions>*{flex:1}.apiKeyField input{font-size:11px}}
