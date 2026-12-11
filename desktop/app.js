@@ -280,27 +280,26 @@ function saveQueue(){localStorage.setItem('abhi_pw_queue',JSON.stringify(S.queue
 let downloadProcessing=false;
 async function processQueue(){
  if(downloadProcessing||S.clearingQueue)return;
+ const task=S.queue.find(t=>t.status==='Queued');
+ if(!task)return;
  downloadProcessing=true;
- while(S.queue.length&&!S.clearingQueue){
-  const task=S.queue[0];
-  task.status='Starting download';saveQueue();renderQueue();
-  try{
-   const url=task.video
-    ?'/download?url='+enc(task.source)+'&filename='+enc(task.filename)
-    :task.source;
-   const link=document.createElement('a');
-   link.href=url;link.download=task.filename;link.rel='noopener';
-   document.body.appendChild(link);link.click();link.remove();
-   S.downloads.unshift({...task,bytes:0,completed:Date.now(),status:'Sent to browser downloads'});
-   S.queue.shift();saveQueue();renderQueue();
-   await new Promise(resolve=>setTimeout(resolve,900));
-  }catch(error){
-   task.status='Failed: '+(error.message||'Download could not start');
-   S.queue.shift();saveQueue();renderQueue();toast(task.status);
-  }
+ task.status='Starting download';saveQueue();renderQueue();
+ try{
+  if(!window.studyDownloads?.start)throw Error('Native downloader is unavailable. Restart the desktop app.');
+  const result=await window.studyDownloads.start({
+   id:String(task.id),url:task.source,source:task.source,filename:task.filename,
+   title:task.title,category:task.category,itemKey:task.itemKey,
+   folderPath:task.folderPath,video:Boolean(task.video)
+  });
+  if(!result?.ok)throw Error(result?.error||'Download could not be started');
+  task.status='Downloading';saveQueue();renderQueue();
+ }catch(error){
+  const index=S.queue.findIndex(t=>String(t.id)===String(task.id));
+  if(index>=0){S.queue.splice(index,1);task.status='Failed';}
+  saveQueue();renderQueue();toast('Download failed to start: '+(error.message||'Unknown error'));
+  downloadProcessing=false;processQueue();return;
  }
  downloadProcessing=false;
- saveQueue();renderQueue();
 }
 function onDownloadProgress(data){
  const task=S.queue.find(t=>String(t.id)===String(data.id));if(!task)return;
