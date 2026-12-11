@@ -912,7 +912,7 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 /* Settings lives in the left navigation; reclaim the old top-bar space */
 header{display:none!important}
 main>section{padding-top:22px}
-.side .settingsNav{margin-top:auto;margin-bottom:12px}
+.side .settingsNav{margin-top:2px;margin-bottom:2px}
 .side .settingsNav .uiIcon{width:18px;height:18px;flex:0 0 18px}
 
 /* Player download button: animated preparation and live percentage */
