@@ -183,3 +183,17 @@ body.queue-mini .queueToggle svg{transform:rotate(180deg)}
 .savedBatchActions button{flex:1;min-width:0}
 .savedBatchActions .soft{color:#ffaaaa;border-color:rgba(255,120,120,.18)}
 .savedBatchActions .soft:hover{background:rgba(150,45,55,.2);border-color:rgba(255,120,120,.35)}
+
+
+/* Larger, easier-to-read lecture queue */
+.playerGrid{grid-template-columns:minmax(0,1fr) 340px}
+.lecture{gap:12px;padding:14px 11px;border-radius:11px;min-height:64px}
+.lectureNo{width:36px;height:36px;border-radius:10px;font-size:12px}
+.lecture b{font-size:13px;line-height:1.45;font-weight:650}
+.lecture small{font-size:11px;line-height:1.4;margin-top:5px}
+.lectures{padding:18px;max-height:calc(100vh - 130px)}
+.lectures h3{font-size:16px;margin-bottom:16px}
+.lectureNo:has(.queueThumb){width:76px;height:48px}
+@media(max-width:950px){.playerGrid{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:680px){.playerGrid{display:flex;flex-direction:column}.lectures{padding:15px;max-height:420px}.lecture{padding:13px 9px;min-height:60px}.lecture b{font-size:13px}.lecture small{font-size:11px}}
+body.queue-mini .playerGrid{grid-template-columns:minmax(0,1fr) 54px}
