@@ -446,7 +446,7 @@ async function toggleVideoPlayback(){
   if(err?.name!=='AbortError')toast(err?.message||'Could not start video playback');
  }
 }
-function fmtTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return '0:00';const s=Math.floor(seconds);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fmtTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return '0:00';return formatWatchTime(seconds)}
 let hudTimer=null;
 function revealPlayerHud(){
  playerBox.classList.add('showHud');clearTimeout(hudTimer);
