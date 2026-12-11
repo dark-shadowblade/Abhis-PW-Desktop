@@ -375,3 +375,23 @@ body.sidebar-collapsed .side .nav .uiIcon{width:21px;height:21px;flex:0 0 21px}
 body.sidebar-collapsed .side .bottom .nav{margin-top:8px}
 body.sidebar-collapsed .side .mark{width:40px;height:40px}
 @media(max-width:680px){.sidebarMenuBtn{display:none!important}}
+
+/* Distinctive animated Study and Library navigation icons */
+.side .nav{display:flex;align-items:center;gap:13px;min-height:46px;transition:background .18s,color .18s}
+.side .nav .navIcon{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transition:transform .22s ease,color .22s ease}
+.side .nav .navIcon .iconDetail{stroke-width:1.5;opacity:.8}
+.side .nav:hover .navIcon{color:#c8bcff;transform:translateY(-2px) scale(1.07)}
+.side .nav.active .navIcon{color:#c8bcff}
+.side .nav.active .iconHome{filter:drop-shadow(0 0 5px #a99aff55)}
+.side .nav:hover .iconExplore{transform:rotate(-12deg) scale(1.08)}
+.side .nav:hover .iconBooks{transform:translateY(-2px) rotate(-4deg)}
+.side .nav:hover .iconFiles .downloadArrow,.side .nav:hover .iconDownloader .downloadArrow{animation:navFileDrop .65s ease-in-out infinite}
+.side .nav.active .iconFiles .downloadArrow{animation:navFileDrop 1.4s ease-in-out infinite}
+.side .nav:hover .iconDownloader{animation:navFilePulse .7s ease-in-out infinite alternate}
+.side .nav:hover .iconSettings{animation:navGearSpin 1.8s ease-in-out}
+@keyframes navFileDrop{0%,100%{transform:translateY(-1px);opacity:.65}50%{transform:translateY(3px);opacity:1}}
+@keyframes navFilePulse{from{stroke:#a99aff}to{stroke:#e0d9ff;filter:drop-shadow(0 0 3px #a99aff)}}
+@keyframes navGearSpin{to{transform:rotate(90deg)}}
+body.sidebar-collapsed .side .nav{justify-content:center}
+body.sidebar-collapsed .side .nav .navIcon{flex:0 0 22px}
+@media(prefers-reduced-motion:reduce){.side .nav,.side .nav .navIcon{transition:none!important}.side .nav:hover .navIcon,.side .nav.active .iconFiles .downloadArrow{animation:none!important;transform:none!important}}
