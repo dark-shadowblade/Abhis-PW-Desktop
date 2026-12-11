@@ -933,3 +933,18 @@ main>section{padding-top:22px}
 .downloadMaterialBtn.isDownloaded .githubDownloadedCheck,.resourceDownloadBtn.isDownloaded .githubDownloadedCheck{width:17px;height:17px}
 .lectureDownloaded .githubDownloadedCheck{width:16px;height:16px}
 .playerDownloadBtn.isDownloaded .githubDownloadedCheck{width:18px;height:18px;flex:0 0 18px}
+
+
+/* Keep the desktop left navigation fixed in view while the page scrolls */
+@media(min-width:681px){
+ .side{
+  position:sticky;
+  top:0;
+  align-self:flex-start;
+  height:100vh;
+  max-height:100vh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  z-index:20;
+ }
+}
