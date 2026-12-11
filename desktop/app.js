@@ -599,12 +599,44 @@ video.addEventListener('canplay',()=>{S.sourceLoading=false;if(S.desiredPlaying&
 video.addEventListener('pause',()=>{clearTimeout(hudTimer);playerBox.classList.add('showHud');syncPlayerUI()});
 ['loadstart','waiting','stalled','seeking'].forEach(ev=>video.addEventListener(ev,()=>{if(video.currentSrc)playerBox.classList.add('buffering')}));['playing','canplay','canplaythrough','seeked','pause','ended','error'].forEach(ev=>video.addEventListener(ev,()=>playerBox.classList.remove('buffering')));
 document.addEventListener('keydown',e=>{
- if(S.screen!=='player'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
- if(e.code==='Space'){e.preventDefault();toggleVideoPlayback()}
- else if(e.key==='ArrowLeft')video.currentTime=Math.max(0,video.currentTime-10);
- else if(e.key==='ArrowRight')video.currentTime=Math.min(video.duration||Infinity,video.currentTime+10);
- else if(e.key.toLowerCase()==='f')$('fullScreen').click();else if(e.key.toLowerCase()==='m')$('muteToggle').click();else if(e.key==='['||e.key===']'){const r=$('speedRange');r.value=String(Math.max(.25,Math.min(2.5,Number(r.value)+(e.key===']'?.25:-.25))));r.dispatchEvent(new Event('input'))}else if(e.key.toLowerCase()==='j')video.currentTime=Math.max(0,video.currentTime-10);else if(e.key.toLowerCase()==='l')video.currentTime=Math.min(video.duration||Infinity,video.currentTime+10);
- revealPlayerHud();
+ if(S.screen!=='player')return;
+ const target=e.target;
+ if(target?.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(target?.tagName||'')||target?.closest?.('button,a,[contenteditable="true"]'))return;
+ const key=e.key.toLowerCase();
+ const duration=Number.isFinite(video.duration)?video.duration:0;
+ let handled=true;
+ if(e.code==='Space'||key==='k'){
+  if(e.repeat)return;
+  toggleVideoPlayback();
+ }else if(key==='j'||e.key==='ArrowLeft'){
+  video.currentTime=Math.max(0,video.currentTime-(key==='j'?10:5));
+ }else if(key==='l'||e.key==='ArrowRight'){
+  video.currentTime=Math.min(duration||Infinity,video.currentTime+(key==='l'?10:5));
+ }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  const change=e.key==='ArrowUp'?.05:-.05;
+  video.volume=Math.max(0,Math.min(1,video.volume+change));
+  if(video.volume>0)video.muted=false;
+  syncPlayerUI();
+ }else if(key==='m'){
+  $('muteToggle').click();
+ }else if(key==='f'){
+  if(e.repeat)return;
+  $('fullScreen').click();
+ }else if(/^[0-9]$/.test(e.key)){
+  if(duration>0)video.currentTime=duration*(Number(e.key)/10);
+ }else if(e.key==='>'||e.key==='.'){
+  video.playbackRate=Math.min(2.5,Math.round((video.playbackRate+.25)*100)/100);
+  syncPlayerUI();
+ }else if(e.key==='<'||e.key===','){
+  video.playbackRate=Math.max(.25,Math.round((video.playbackRate-.25)*100)/100);
+  syncPlayerUI();
+ }else if(e.key==='['||e.key===']'){
+  video.playbackRate=Math.max(.25,Math.min(2.5,Math.round((video.playbackRate+(e.key===']'?.25:-.25))*100)/100));
+  syncPlayerUI();
+ }else{
+  handled=false;
+ }
+ if(handled){e.preventDefault();revealPlayerHud()}
 });
 function syncPlayerUI(){
  const duration=Number.isFinite(video.duration)?video.duration:0;
