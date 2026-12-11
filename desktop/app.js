@@ -439,7 +439,7 @@ async function deleteDownloadedFiles(items){
  const label=valid.length===S.downloads.length?'all downloaded files':valid.length+' selected file(s)';
  if(!confirm('Permanently delete '+label+'? This cannot be undone.'))return;
  let removed=0,failed=0;
- for(const d of valid){const result=await window.studyDownloads?.delete(d.path);if(result?.ok){removed++;selectedDownloadPaths.delete(downloadPathKey(d));const norm=p=>String(p||'').replace(/\\\\/g,'/').replace(/\\/g,'/').replace(/\\/+$/,'').toLowerCase();S.downloads=S.downloads.filter(x=>norm(x.path)!==norm(d.path));if(S.downloadedCurrent?.path&&norm(S.downloadedCurrent.path)===norm(d.path))S.downloadedCurrent=null}else failed++}
+ for(const d of valid){const result=await window.studyDownloads?.delete(d.path);if(result?.ok){removed++;selectedDownloadPaths.delete(downloadPathKey(d));const norm=p=>String(p||'').split(String.fromCharCode(92)).join('/').replace(/\/+$/,'').toLowerCase();S.downloads=S.downloads.filter(x=>norm(x.path)!==norm(d.path));if(S.downloadedCurrent?.path&&norm(S.downloadedCurrent.path)===norm(d.path))S.downloadedCurrent=null}else failed++}
  saveQueue();renderDownloads();if(S.screen==='contents')renderContents();if(S.screen==='player'){renderPlayerQueue();updatePlayerDownloadButton()}await refreshDownloads();
  toast(removed+' file(s) deleted'+(failed?' · '+failed+' failed':''));
 }
