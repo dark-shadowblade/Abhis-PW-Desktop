@@ -659,3 +659,42 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
 .homeTopOptions .continuePanel{background:radial-gradient(ellipse at 85%,#37305f,#1c2030 72%);border-color:#403a61}
 .homeSubjectsPanel{margin-top:0}
 @media(max-width:760px){.homeTopOptions{grid-template-columns:1fr;gap:10px}.homeTopOptions .currentBatchPanel,.homeTopOptions .continuePanel{min-height:0;align-items:flex-start}.homeTopOptions .currentBatchPanel .soft,.homeTopOptions .continuePanel .primary{width:auto;max-width:100%}}
+
+/* Player layout: keep the video full-width and place its materials directly below it. */
+#player .playerGrid{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch;
+ gap:18px;
+ width:100%;
+}
+#player .playerGrid>div:first-child{
+ width:100%;
+ min-width:0;
+}
+#player .playerGrid .video{
+ width:100%;
+ max-width:none;
+}
+#player #lectureSidebar{
+ order:2;
+ width:100%!important;
+ min-width:0;
+ max-height:440px!important;
+ min-height:0;
+ overflow:auto!important;
+ padding:16px 18px;
+}
+#player #lectureSidebar .playerMaterialTabs{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+#player #playerQueue,
+#player #playerResources{
+ width:100%;
+}
+@media(max-width:700px){
+ #player .playerGrid{gap:14px}
+ #player #lectureSidebar{max-height:360px!important;padding:13px}
+}
