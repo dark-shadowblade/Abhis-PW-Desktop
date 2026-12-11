@@ -372,11 +372,12 @@ function revealPlayerHud(){
  if(!video.paused)hudTimer=setTimeout(()=>playerBox.classList.remove('showHud'),4500);
 }
 playerBox.addEventListener('mousemove',revealPlayerHud);
-playerBox.addEventListener('click',e=>{if(e.target.closest('.playerHud,button'))return;if(e.target===video||e.target.id==='playerPlaceholder'||e.target.closest('#playerPlaceholder'))toggleVideoPlayback();revealPlayerHud()});
+playerBox.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!playerBox.classList.contains('showHud')&&!e.target.closest('.playerHud,button')){playerBox.dataset.touchReveal='1';revealPlayerHud()}},{passive:true});
+playerBox.addEventListener('click',e=>{if(playerBox.dataset.touchReveal==='1'){delete playerBox.dataset.touchReveal;return}if(e.target.closest('.playerHud,button')){revealPlayerHud();return}if(e.target===video||e.target.id==='playerPlaceholder'||e.target.closest('#playerPlaceholder'))toggleVideoPlayback();revealPlayerHud()});
 video.addEventListener('dblclick',e=>{const r=video.getBoundingClientRect();video.currentTime=Math.max(0,Math.min(video.duration||Infinity,video.currentTime+(e.clientX<r.left+r.width/2?-10:10)));revealPlayerHud();e.preventDefault()});
 video.addEventListener('play',()=>{S.desiredPlaying=true;playerBox.classList.remove('buffering');revealPlayerHud()});
 video.addEventListener('canplay',()=>{S.sourceLoading=false;if(S.desiredPlaying&&video.paused)video.play().catch(()=>{});else if(!S.desiredPlaying&&!video.paused)video.pause()});
-video.addEventListener('pause',()=>{if(video.currentSrc)S.desiredPlaying=false;clearTimeout(hudTimer);playerBox.classList.add('showHud')});
+video.addEventListener('pause',()=>{if(video.currentSrc&&!S.sourceLoading)S.desiredPlaying=false;clearTimeout(hudTimer);playerBox.classList.add('showHud')});
 ['loadstart','waiting','stalled','seeking'].forEach(ev=>video.addEventListener(ev,()=>{if(video.currentSrc)playerBox.classList.add('buffering')}));['playing','canplay','canplaythrough','seeked','pause','ended','error'].forEach(ev=>video.addEventListener(ev,()=>playerBox.classList.remove('buffering')));
 document.addEventListener('keydown',e=>{
  if(S.screen!=='player'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
