@@ -252,7 +252,7 @@ function updatePlayerDownloadButton(){
  b.innerHTML=done?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>Downloaded</span>':'<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>Download</span>';
  b.title=done?'Saved on this device':'Download this lecture';b.setAttribute('aria-label',b.title);
 }
-function setPlayerMaterialTab(tab){const q=$('playerQueue'),r=$('playerResources');if(!q||!r)return;const lectures=tab==='lectures';q.classList.toggle('hidden',!lectures);r.classList.toggle('hidden',lectures);document.querySelectorAll('[data-player-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.playerTab===tab));if(!lectures)r.querySelectorAll('[data-resource-kind]').forEach(el=>el.classList.toggle('hidden',tab==='notes'?el.dataset.resourceKind!=='notes':el.dataset.resourceKind!=='dpp'));}
+function setPlayerMaterialTab(tab){const r=$('playerResources');if(!r)return;const lectures=tab==='lectures';r.classList.toggle('hidden',lectures);document.querySelectorAll('[data-player-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.playerTab===tab));if(!lectures)r.querySelectorAll('[data-resource-kind]').forEach(el=>el.classList.toggle('hidden',tab==='notes'?el.dataset.resourceKind!=='notes':el.dataset.resourceKind!=='dpp'));}
 function renderPlayerQueue(){
  if(!S.contents.length){$('prevVideo').disabled=true;$('nextVideo').disabled=true;$('playerPosition').textContent='Downloaded video';$('playerQueue').innerHTML='<div class="empty">Playing from your downloads.</div>';updatePlayerDownloadButton();return}
  $('prevVideo').disabled=S.current>=S.contents.length-1;$('nextVideo').disabled=S.current<=0;
