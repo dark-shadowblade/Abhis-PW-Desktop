@@ -404,7 +404,7 @@ function syncPlayerUI(){
  $('timeCurrent').textContent=fmtTime(video.currentTime);$('timeDuration').textContent=fmtTime(duration);
  $('togglePlay').innerHTML=video.paused?PLAYER_ICONS.play:PLAYER_ICONS.pause;$('centerPlay').innerHTML=video.paused?PLAYER_ICONS.play:PLAYER_ICONS.pause;
  $('muteToggle').innerHTML=(video.muted||video.volume===0)?PLAYER_ICONS.mute:PLAYER_ICONS.volume;
- $('speedButton').textContent=Number(video.playbackRate).toFixed(2).replace(/0+$/,'').replace(/\\.$/,'')+'×';
+ $('speedButton').textContent=Number(video.playbackRate).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+'×';
  document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.speed)===Number(video.playbackRate)));
  $('volumeBar').value=video.muted?0:video.volume;
  playerBox.classList.toggle('playing',!video.paused&&!video.ended);playerBox.classList.toggle('paused',video.paused||video.ended);$('togglePlay').setAttribute('aria-label',video.paused?'Play':'Pause');$('togglePlay').title=video.paused?'Play':'Pause';$('centerPlay').setAttribute('aria-label',video.paused?'Play':'Pause');
