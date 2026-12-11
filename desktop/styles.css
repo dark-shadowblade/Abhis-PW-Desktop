@@ -341,3 +341,16 @@ button svg{flex-shrink:0}
 #home #player .backLink{display:none}
 @media(max-width:950px){#home #player .playerGrid{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-width:680px){.homeWelcome h1{font-size:26px}.currentBatchPanel,.continuePanel{padding:17px;align-items:flex-start;flex-direction:column}.currentBatchPanel .soft,.continuePanel .primary{width:100%}#home #player .playerGrid{display:flex;flex-direction:column}}
+
+
+/* Whole lecture/note cards open on click; download stays a separate action */
+.materialItem{cursor:pointer;position:relative;transition:background .16s,border-color .16s,transform .16s}
+.materialItem:hover{background:rgba(169,154,255,.075);border-color:rgba(169,154,255,.2)}
+.materialItem:focus-visible{outline:2px solid #b9adff;outline-offset:3px}
+.downloadMaterialBtn{width:42px;min-width:42px;height:42px;display:grid;place-items:center;padding:0!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;background:rgba(255,255,255,.06)!important;color:#dce3ef!important;box-shadow:none!important}
+.downloadMaterialBtn .uiIcon{width:19px;height:19px}
+.downloadMaterialBtn:hover{background:rgba(169,154,255,.17)!important;border-color:rgba(169,154,255,.3)!important}
+.downloadMaterialBtn.isDownloaded{background:#123d2b!important;color:#70e8a7!important;border-color:#27865b!important}
+.downloadMaterialBtn.isDownloaded:hover{background:#174d37!important}
+.materialItem .itemMain{min-width:0}
+.materialItem .itemMain small{line-height:1.5}
