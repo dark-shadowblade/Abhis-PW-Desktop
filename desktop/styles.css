@@ -880,3 +880,21 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 @media(prefers-reduced-motion:reduce){
  .side .nav[data-nav="downloads"].is-download-busy .iconFiles .downloadArrow{animation:none!important}
 }
+
+
+/* Per-item download progress: compact circular percentage indicator. */
+.downloadMaterialBtn.isDownloading,.resourceDownloadBtn.isDownloading{background:rgba(169,154,255,.10)!important;border-color:rgba(169,154,255,.42)!important;color:#d8ceff!important}
+.downloadProgressRing{--download-pct:0%;width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#a99aff var(--download-pct),rgba(255,255,255,.13) var(--download-pct));position:relative;font-variant-numeric:tabular-nums}
+.downloadProgressRing:before{content:"";position:absolute;inset:3px;border-radius:50%;background:#171d2a}
+.downloadProgressRing>span{position:relative;z-index:1;font-size:7px;font-weight:800;line-height:1;letter-spacing:-.25px}
+.downloadMaterialBtn.isDownloading .downloadProgressRing{width:23px;height:23px;flex-basis:23px}
+.downloadMaterialBtn.isQueued .downloadProgressRing,.resourceDownloadBtn.isQueued .downloadProgressRing{background:conic-gradient(#a99aff 0 25%,rgba(255,255,255,.13) 25% 100%);animation:downloadRingWait 1.1s linear infinite}
+.downloadMaterialBtn.isPaused .downloadProgressRing,.resourceDownloadBtn.isPaused .downloadProgressRing{background:conic-gradient(#d9b66e var(--download-pct),rgba(255,255,255,.13) var(--download-pct))}
+.resourceDownloadBtn{width:34px;min-width:34px;height:32px;display:inline-grid;place-items:center;padding:3px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:9px!important;background:rgba(169,154,255,.10)!important;color:#d5ccff!important}
+.resourceDownloadBtn .uiIcon{width:15px;height:15px}
+.resourceDownloadBtn.isDownloaded{background:rgba(28,151,91,.13)!important;color:#70e8a7!important;border-color:rgba(39,134,91,.38)!important}
+.resourceDownloadBtn .downloadProgressRing{width:25px;height:25px;flex-basis:25px}
+.playerDownloadBtn.isDownloading{background:#29253f!important;color:#ded6ff!important;border-color:#8171d4!important}
+.playerDownloadBtn .downloadProgressRing{width:24px;height:24px;flex-basis:24px}
+@keyframes downloadRingWait{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.downloadMaterialBtn.isQueued .downloadProgressRing,.resourceDownloadBtn.isQueued .downloadProgressRing{animation:none}}
