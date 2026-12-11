@@ -859,3 +859,24 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 .batchSearchClear:active{transform:translateY(-50%)!important}
 .batchSearchClear[hidden]{display:none!important}
 .batchSearchClear svg{display:block;width:16px;height:16px;pointer-events:none}
+
+
+/* Downloads navigation reflects queued and active downloads without requiring hover. */
+.side .nav[data-nav="downloads"].is-download-busy{
+ color:#e9e4ff;
+ background:linear-gradient(110deg,rgba(169,154,255,.16),rgba(169,154,255,.045));
+ border-color:rgba(169,154,255,.22);
+}
+.side .nav[data-nav="downloads"].is-download-busy .iconFiles{
+ color:#c8bcff;
+ filter:drop-shadow(0 0 5px rgba(169,154,255,.28));
+}
+.side .nav[data-nav="downloads"].is-download-busy .iconFiles .downloadArrow{
+ animation:navFileDrop .72s ease-in-out infinite;
+}
+.side .nav[data-nav="downloads"].is-download-paused .iconFiles{
+ color:#d4b77c;
+}
+@media(prefers-reduced-motion:reduce){
+ .side .nav[data-nav="downloads"].is-download-busy .iconFiles .downloadArrow{animation:none!important}
+}
