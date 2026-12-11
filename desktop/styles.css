@@ -138,3 +138,11 @@ button{transition:background .16s,border-color .16s,color .16s,transform .16s,bo
 .batch,.item,.settingsCard,.resources,.lectures{box-shadow:0 8px 28px rgba(0,0,0,.10)}.batch:hover,.item:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(0,0,0,.18)}
 .search input,.settingsCard input{min-height:44px}.tabs button{min-height:38px;border-radius:11px;font-weight:650;transition:all .16s}.tabs button:hover{background:#30394a;color:#fff}
 @media(max-width:680px){.nav{justify-content:center}.nav span:not(#downloadCount){display:none}.nav .uiIcon{width:20px;height:20px}.videoLoading{z-index:8!important}}
+
+.lecture.isDownloaded{border-color:rgba(55,190,125,.12)}
+.lectureDownloaded{width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:grid;place-items:center;background:#123d2b;border:1px solid #25865a;color:#65e5a2;box-shadow:0 0 12px rgba(54,211,132,.12)}
+.lectureDownloaded .uiIcon{width:14px;height:14px;stroke-width:2.6}
+.playerDownloadBtn.isDownloaded{background:linear-gradient(135deg,#164b36,#123b2d)!important;color:#75efad!important;border:1px solid #2a9a68!important;box-shadow:0 3px 14px rgba(34,197,115,.13)!important}
+.playerDownloadBtn.isDownloaded:hover{background:linear-gradient(135deg,#1b5c41,#174a37)!important}
+.playerDownloadBtn.isDownloaded svg{stroke:currentColor}
+.downloadedMark{background:#123c2d!important;color:#65e5a2!important;border-color:#27865b!important}
