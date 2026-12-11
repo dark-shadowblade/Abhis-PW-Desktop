@@ -380,7 +380,7 @@ function renderDownloads(){
  $('downloadHistory').innerHTML=visible.length?visible.map((d,i)=>'<div class="item"><span class="itemIcon">'+(d.video?icon('play'):'PDF')+'</span><span class="itemMain"><b>'+esc(d.title||d.filename)+'</b><small>'+esc(d.category||'Downloads')+' · '+(d.bytes?Math.round(d.bytes/1048576)+' MB':'Saved')+' · '+esc(d.folderPath||'Mine Study')+'</small></span><button class="soft" data-dopen="'+i+'">Open</button><button class="soft" data-ddelete="'+i+'">Delete</button></div>').join(''):'<div class="empty">No '+(filter==='All'?'':esc(filter.toLowerCase())+' ')+'downloads found on this device.</div>';
  document.querySelectorAll('[data-dopen]').forEach(e=>e.onclick=()=>{const d=visible[+e.dataset.dopen];if(d.video){playDownloaded(d);return}window.studyDownloads?.open(d.path)});
  document.querySelectorAll('[data-ddelete]').forEach(e=>e.onclick=async()=>{const d=visible[+e.dataset.ddelete];if(!confirm('Permanently delete "'+(d.title||d.filename)+'"?'))return;const result=await window.studyDownloads?.delete(d.path);if(result?.ok){
-  const normalise=p=>String(p||'').replace(/\\/g,'/').replace(/\\/+$/,'').toLowerCase();
+  const normalise=p=>String(p||'').split('\\\\').join('/').replace(/\/+$/,'').toLowerCase();
   S.downloads=S.downloads.filter(x=>normalise(x.path)!==normalise(d.path));
   if(S.downloadedCurrent?.path&&normalise(S.downloadedCurrent.path)===normalise(d.path))S.downloadedCurrent=null;
   saveQueue();renderDownloads();
