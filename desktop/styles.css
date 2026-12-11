@@ -267,3 +267,60 @@ body.queue-mini .lectures h3 span,body.queue-mini #playerQueue{display:block}
  .lecture{min-height:66px}
  .itemIcon:has(.materialThumb){width:96px;height:58px}
 }
+
+
+/* Consistent modern interaction system for every app button */
+button{
+  font-family:inherit;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  user-select:none;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease;
+}
+button:not(.nav):not(.iconBtn):not(.centerPlay):not(.playerHud button):not(.tabs button):not(.speedChoices button):not(.playerNavBtn):not(.playerDownloadBtn):not(.starBatch):not(.star){
+  min-height:38px;
+  padding:8px 14px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:11px;
+  background:linear-gradient(145deg,#293246,#202838);
+  color:#edf0fa;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.01em;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+}
+button:not(.nav):not(.iconBtn):not(.centerPlay):not(.playerHud button):not(.tabs button):not(.speedChoices button):not(.playerNavBtn):not(.playerDownloadBtn):not(.starBatch):not(.star):hover:not(:disabled){
+  background:linear-gradient(145deg,#35415a,#283348);
+  border-color:rgba(190,178,255,.28);
+  box-shadow:0 7px 18px rgba(0,0,0,.2);
+  transform:translateY(-1px);
+}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button:disabled{cursor:not-allowed;filter:saturate(.55)}
+button:focus-visible{outline:2px solid #b9adff;outline-offset:3px}
+button svg{flex-shrink:0}
+.backLink{
+  min-height:40px!important;
+  display:inline-flex!important;
+  align-items:center;
+  gap:9px;
+  padding:8px 14px!important;
+  margin:0 0 14px!important;
+  border:1px solid rgba(169,154,255,.22)!important;
+  border-radius:12px!important;
+  background:linear-gradient(135deg,rgba(169,154,255,.16),rgba(255,255,255,.045))!important;
+  color:#e2dcff!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.15);
+}
+.backLink:hover{background:linear-gradient(135deg,rgba(169,154,255,.26),rgba(255,255,255,.07))!important;border-color:rgba(169,154,255,.42)!important;transform:translateX(-2px)}
+.backLink .uiIcon{width:17px;height:17px}
+[data-nav="home"]{position:relative}
+[data-nav="home"].active{box-shadow:inset 3px 0 0 #b9adff}
+#player{min-width:0}
+#player .backLink{position:relative;z-index:2}
+@media(max-width:680px){
+  .backLink{min-height:42px!important;margin-bottom:12px!important}
+  button:not(.nav):not(.iconBtn):not(.centerPlay):not(.playerHud button):not(.tabs button):not(.speedChoices button):not(.playerNavBtn):not(.playerDownloadBtn):not(.starBatch):not(.star){min-height:40px;padding:9px 13px}
+}
