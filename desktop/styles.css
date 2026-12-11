@@ -767,3 +767,42 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
 .side .brand .sidebarMenuBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .side .homeNavRow .sidebarMenuBtn{display:grid!important;align-self:center;margin:0 0 2px 0}
 body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
+
+
+/* Player layout: full-width video, with lecture resources beside the remaining lectures below. */
+#player .playerGrid{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch;
+ gap:16px;
+ width:100%;
+}
+#player .playerGrid>div:first-child{width:100%;min-width:0}
+#player .playerGrid .video{width:100%;max-width:none}
+#player .playerBelowGrid{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ align-items:start;
+ gap:16px;
+ width:100%;
+ min-width:0;
+}
+#player .playerBelowGrid>aside{
+ width:100%;
+ min-width:0;
+ max-height:440px;
+ min-height:0;
+ overflow:auto;
+}
+#player .playerResourcePanel .playerMaterialTabs{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:12px;
+}
+#player .playerResourcePanel .playerMaterialTabs button{min-width:88px}
+#player #playerQueue,#player #playerResources{width:100%;max-height:340px;overflow:auto}
+@media(max-width:700px){
+ #player .playerBelowGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #player .playerBelowGrid>aside{max-height:360px;padding:13px}
+}
