@@ -961,3 +961,52 @@ main>section{padding-top:22px}
 }
 #batchSearch::-ms-clear,
 #batchSearch::-ms-reveal{display:none;width:0;height:0}
+
+
+/* Clean, consistent download control on lecture cards */
+.downloadMaterialBtn{
+ width:38px!important;
+ min-width:38px!important;
+ height:38px!important;
+ padding:0!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ align-self:center;
+ border:1px solid rgba(148,163,184,.16)!important;
+ border-radius:12px!important;
+ background:rgba(148,163,184,.075)!important;
+ color:#cbd5e1!important;
+ box-shadow:none!important;
+ opacity:1!important;
+ transform:none!important;
+ transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important;
+}
+.downloadMaterialBtn .uiIcon{width:18px!important;height:18px!important;stroke-width:2!important}
+.downloadMaterialBtn:hover{
+ background:rgba(169,154,255,.15)!important;
+ border-color:rgba(169,154,255,.42)!important;
+ color:#dcd4ff!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
+ transform:translateY(-1px)!important;
+}
+.downloadMaterialBtn:active{transform:scale(.96)!important}
+.downloadMaterialBtn.isDownloading,.downloadMaterialBtn.isQueued,.downloadMaterialBtn.isPaused{
+ background:rgba(169,154,255,.10)!important;
+ border-color:rgba(169,154,255,.34)!important;
+}
+.downloadMaterialBtn .downloadProgressRing{width:26px;height:26px;flex:0 0 26px}
+.downloadMaterialBtn .downloadProgressRing:before{inset:3px;background:#171d2a}
+.downloadMaterialBtn .downloadProgressRing>span{font-size:8px}
+.downloadMaterialBtn.isDownloaded{
+ background:rgba(31,136,61,.14)!important;
+ border-color:rgba(46,160,67,.4)!important;
+ color:#3fb950!important;
+}
+.downloadMaterialBtn.isDownloaded:hover{
+ background:rgba(31,136,61,.22)!important;
+ border-color:rgba(46,160,67,.62)!important;
+ color:#56d364!important;
+ box-shadow:0 3px 12px rgba(31,136,61,.12)!important;
+}
+.downloadMaterialBtn .githubDownloadedCheck{width:19px;height:19px;flex:0 0 19px}
