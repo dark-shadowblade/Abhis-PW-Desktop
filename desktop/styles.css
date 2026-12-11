@@ -1122,3 +1122,75 @@ main>section{padding-top:22px}
  .androidSkip{width:39px;height:39px;border-radius:13px}
  .androidSkip svg{width:23px;height:23px}
 }
+
+
+/* Compact lecture cards: give thumbnails the space wasted by wrapped titles */
+.items:has(.materialItem){
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.materialItem{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 30px;
+  grid-template-areas:"thumb title download";
+  align-items:center!important;
+  gap:10px!important;
+  min-height:112px!important;
+  padding:12px!important;
+  overflow:hidden;
+}
+.materialItem .itemIcon:has(.materialThumb){
+  grid-area:thumb;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  aspect-ratio:16/9;
+  max-height:104px;
+  border-radius:10px;
+  align-self:center;
+}
+.materialItem .itemIcon:has(.materialThumb) .materialThumb{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.materialItem .itemMain{
+  grid-area:title;
+  min-width:0;
+  align-self:center;
+}
+.materialItem .itemMain b{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  font-size:12px;
+  line-height:1.35;
+}
+.materialItem .itemMain .materialAddedDate{
+  display:block;
+  margin-top:7px;
+  font-size:10px;
+  line-height:1.3;
+}
+.materialItem .downloadMaterialBtn{
+  grid-area:download;
+  justify-self:center;
+  align-self:center;
+  width:28px;
+  min-width:28px;
+  height:28px;
+}
+@media(max-width:680px){
+  .items:has(.materialItem){grid-template-columns:1fr}
+  .materialItem{
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 30px;
+    min-height:104px!important;
+    gap:9px!important;
+    padding:10px!important;
+  }
+  .materialItem .itemIcon:has(.materialThumb){max-height:100px}
+  .materialItem .itemMain b{font-size:12px;-webkit-line-clamp:3}
+}
