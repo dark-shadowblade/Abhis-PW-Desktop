@@ -386,7 +386,7 @@ body.sidebar-collapsed .side .mark{width:40px;height:40px}
 .side .nav:hover .iconExplore{transform:rotate(-12deg) scale(1.08)}
 .side .nav:hover .iconBooks{transform:translateY(-2px) rotate(-4deg)}
 .side .nav:hover .iconFiles .downloadArrow,.side .nav:hover .iconDownloader .downloadArrow{animation:navFileDrop .65s ease-in-out infinite}
-.side .nav.active .iconFiles .downloadArrow{animation:navFileDrop 1.4s ease-in-out infinite}
+.side .nav.active .iconDownloader{animation:navFileDrop 1.4s ease-in-out infinite}
 .side .nav:hover .iconDownloader{animation:navFilePulse .7s ease-in-out infinite alternate}
 .side .nav:hover .iconSettings{animation:navGearSpin 1.8s ease-in-out}
 @keyframes navFileDrop{0%,100%{transform:translateY(-1px);opacity:.65}50%{transform:translateY(3px);opacity:1}}
@@ -394,7 +394,7 @@ body.sidebar-collapsed .side .mark{width:40px;height:40px}
 @keyframes navGearSpin{to{transform:rotate(90deg)}}
 body.sidebar-collapsed .side .nav{justify-content:center}
 body.sidebar-collapsed .side .nav .navIcon{flex:0 0 22px}
-@media(prefers-reduced-motion:reduce){.side .nav,.side .nav .navIcon{transition:none!important}.side .nav:hover .navIcon,.side .nav.active .iconFiles .downloadArrow{animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.side .nav,.side .nav .navIcon{transition:none!important}.side .nav:hover .navIcon,.side .nav.active .iconDownloader{animation:none!important;transform:none!important}}
 
 /* Downloader uses the familiar arrow-into-tray download glyph */
 .side .nav .iconDownloader{overflow:visible}
@@ -862,23 +862,23 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 
 
 /* Downloads navigation reflects queued and active downloads without requiring hover. */
-.side .nav[data-nav="downloads"].is-download-busy{
+.side .nav[data-nav="download_center"].is-download-busy{
  color:#e9e4ff;
  background:linear-gradient(110deg,rgba(169,154,255,.16),rgba(169,154,255,.045));
  border-color:rgba(169,154,255,.22);
 }
-.side .nav[data-nav="downloads"].is-download-busy .iconFiles{
+.side .nav[data-nav="download_center"].is-download-busy .iconFiles{
  color:#c8bcff;
  filter:drop-shadow(0 0 5px rgba(169,154,255,.28));
 }
-.side .nav[data-nav="downloads"].is-download-busy .iconFiles .downloadArrow{
+.side .nav[data-nav="download_center"].is-download-busy .iconFiles .downloadArrow{
  animation:navFileDrop .72s ease-in-out infinite;
 }
-.side .nav[data-nav="downloads"].is-download-paused .iconFiles{
+.side .nav[data-nav="download_center"].is-download-paused .iconFiles{
  color:#d4b77c;
 }
 @media(prefers-reduced-motion:reduce){
- .side .nav[data-nav="downloads"].is-download-busy .iconFiles .downloadArrow{animation:none!important}
+ .side .nav[data-nav="download_center"].is-download-busy .iconFiles .downloadArrow{animation:none!important}
 }
 
 
