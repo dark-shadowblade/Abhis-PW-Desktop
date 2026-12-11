@@ -5,7 +5,7 @@ const { downloadVideo } = require('./native-downloader.cjs');
 const { startServer } = require('../server/server.cjs');
 
 let server;
-const downloadRoot = () => path.join(app.getPath('downloads'), 'Mine Study');
+const downloadRoot = () => path.join(app.getPath('desktop'), 'Mine Study');
 const indexPath = () => path.join(app.getPath('userData'), 'mine-study-downloads.json');
 function readDownloadIndex() {
   try { return JSON.parse(fs.readFileSync(indexPath(), 'utf8')); } catch { return []; }
