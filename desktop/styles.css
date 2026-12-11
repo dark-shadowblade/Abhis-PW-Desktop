@@ -914,3 +914,16 @@ header{display:none!important}
 main>section{padding-top:22px}
 .side .settingsNav{margin-top:auto;margin-bottom:12px}
 .side .settingsNav .uiIcon{width:18px;height:18px;flex:0 0 18px}
+
+/* Player download button: animated preparation and live percentage */
+.playerDownloadBtn.isPreparing,.playerDownloadBtn.isDownloading,.playerDownloadBtn.isQueued,.playerDownloadBtn.isPaused{background:#292442!important;color:#e3dcff!important;border:1px solid rgba(169,154,255,.45)!important;box-shadow:0 2px 12px rgba(169,154,255,.12)}
+.playerDownloadBtn.isDownloading .downloadProgressRing,.playerDownloadBtn.isQueued .downloadProgressRing,.playerDownloadBtn.isPaused .downloadProgressRing{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;position:relative;background:conic-gradient(#b8aaff var(--download-pct,0%),rgba(255,255,255,.15) var(--download-pct,0%));font-variant-numeric:tabular-nums}
+.playerDownloadBtn .downloadProgressRing:before{content:"";position:absolute;inset:3px;border-radius:50%;background:#292442}
+.playerDownloadBtn .downloadProgressRing>span{position:relative;z-index:1;font-size:8px;font-weight:800;letter-spacing:-.3px}
+.playerDownloadBtn.isDownloading .downloadProgressRing{transition:background .22s linear;animation:playerDownloadGlow 1.5s ease-in-out infinite}
+.playerDownloadBtn.isQueued .downloadProgressRing{background:conic-gradient(#b8aaff 0 27%,rgba(255,255,255,.15) 27% 100%);animation:downloadRingWait 1.1s linear infinite}
+.playerDownloadBtn.isPaused .downloadProgressRing{opacity:.72}
+.playerDownloadPreparing{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#c6baff;border-radius:50%;animation:playerDownloadSpin .7s linear infinite}
+@keyframes playerDownloadSpin{to{transform:rotate(360deg)}}
+@keyframes playerDownloadGlow{50%{filter:drop-shadow(0 0 4px rgba(184,170,255,.65))}}
+.playerDownloadBtn:disabled{opacity:1;cursor:progress}
