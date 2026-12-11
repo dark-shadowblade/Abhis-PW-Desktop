@@ -146,3 +146,28 @@ button{transition:background .16s,border-color .16s,color .16s,transform .16s,bo
 .playerDownloadBtn.isDownloaded:hover{background:linear-gradient(135deg,#1b5c41,#174a37)!important}
 .playerDownloadBtn.isDownloaded svg{stroke:currentColor}
 .downloadedMark{background:#123c2d!important;color:#65e5a2!important;border-color:#27865b!important}
+
+/* Compact, collapsible navigation rails */
+.brand{position:relative;align-items:center;padding-right:34px}
+.sidebarToggle,.queueToggle{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#202838;color:#bfc7d6;transition:transform .2s,background .2s}
+.sidebarToggle{position:absolute;right:0;top:5px}
+.sidebarToggle:hover,.queueToggle:hover{background:#393452;color:#e2dcff}
+.sidebarToggle svg,.queueToggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side .nav{display:flex;align-items:center;gap:12px;width:100%;min-height:42px}
+.side .nav .uiIcon{width:18px;height:18px;flex:0 0 18px}
+.side .nav span:not(.uiIcon){min-width:0}
+body.sidebar-mini .side{width:76px;padding:22px 10px}
+body.sidebar-mini .brand{justify-content:center;padding:0 0 34px}
+body.sidebar-mini .brandText,body.sidebar-mini .label,body.sidebar-mini .nav span,body.sidebar-mini .bottom p{display:none!important}
+body.sidebar-mini .sidebarToggle{right:-5px;top:5px}
+body.sidebar-mini .sidebarToggle svg{transform:rotate(180deg)}
+body.sidebar-mini .side .nav{justify-content:center;padding:11px 0;gap:0}
+body.sidebar-mini .side .nav .uiIcon{width:20px;height:20px;flex-basis:20px}
+body.sidebar-mini .side .bottom .nav{margin-top:8px}
+.lectures h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.queue-mini .playerGrid{grid-template-columns:minmax(0,1fr) 54px}
+body.queue-mini .lectures{padding:12px 8px;overflow:hidden}
+body.queue-mini .lectures h3{justify-content:center;margin:0}
+body.queue-mini .lectures h3 span,body.queue-mini #playerQueue{display:none}
+body.queue-mini .queueToggle svg{transform:rotate(180deg)}
+@media(max-width:680px){body.sidebar-mini .side{display:none}body.queue-mini .playerGrid{display:flex}body.queue-mini .lectures{width:100%;max-height:54px;min-height:54px;order:2}body.queue-mini .lectures h3{justify-content:flex-end}body.queue-mini .lectures h3 span{display:none}}
