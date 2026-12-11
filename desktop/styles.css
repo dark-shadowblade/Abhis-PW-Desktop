@@ -428,3 +428,15 @@ body.sidebar-collapsed #downloadCount{display:none!important}
 .video .seekWrap input{position:relative;z-index:4}
 .video .centerPlay{z-index:22;touch-action:manipulation}
 .video .videoLoading{pointer-events:none!important}
+
+
+/* Player right rail: switch between lecture queue, notes and DPP */
+.playerMaterialTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#151d2c}
+.playerMaterialTabs button{min-width:0;min-height:36px!important;padding:7px 5px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important}
+.playerMaterialTabs button.selected{background:#343052!important;border-color:#514878!important;color:#e5dfff!important}
+#lectureSidebar #playerQueue,#lectureSidebar #playerResources{min-width:0;max-height:calc(100vh - 260px);overflow:auto}
+#lectureSidebar #playerResources .resource{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 8px;border-bottom:1px solid var(--line)}
+#lectureSidebar #playerResources .resource b{flex:1 1 100%;font-size:12px;line-height:1.4}
+#lectureSidebar #playerResources .resource span{font-size:10px;color:var(--muted);margin-right:auto}
+#lectureSidebar #playerResources .resource button{min-height:32px!important;padding:6px 9px!important}
+@media(max-width:680px){#lectureSidebar #playerQueue,#lectureSidebar #playerResources{max-height:360px}.playerMaterialTabs{position:sticky;top:0;z-index:3}}
