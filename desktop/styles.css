@@ -927,3 +927,9 @@ main>section{padding-top:22px}
 @keyframes playerDownloadSpin{to{transform:rotate(360deg)}}
 @keyframes playerDownloadGlow{50%{filter:drop-shadow(0 0 4px rgba(184,170,255,.65))}}
 .playerDownloadBtn:disabled{opacity:1;cursor:progress}
+
+/* GitHub-style success check for every completed download */
+.githubDownloadedCheck{display:block;width:17px;height:17px;flex:0 0 17px}
+.downloadMaterialBtn.isDownloaded .githubDownloadedCheck,.resourceDownloadBtn.isDownloaded .githubDownloadedCheck{width:17px;height:17px}
+.lectureDownloaded .githubDownloadedCheck{width:16px;height:16px}
+.playerDownloadBtn.isDownloaded .githubDownloadedCheck{width:18px;height:18px;flex:0 0 18px}
