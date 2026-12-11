@@ -231,7 +231,7 @@ async function playLecture(index){
   $('playerPlaceholder').classList.add('hidden');
   if(!local)$('playerStatus').textContent='Ready';
   playerVideo.addEventListener('error',()=>{if(request!==S.playRequest)return;const code=playerVideo.error?.code||'unknown';$('playerStatus').textContent=(local?'Downloaded video':'Video')+' playback error (media code '+code+').';},{once:true});
-  if(S.desiredPlaying)playerVideo.play().catch(error=>{if(request!==S.playRequest)return;$('playerStatus').textContent=(local?'Downloaded video':'Video')+' could not start: '+error.message;toast('Playback failed: '+error.message)});
+  if(S.desiredPlaying)startVideoPlayback();
   loadLectureResources(request);
  }catch(e){if(request!==S.playRequest)return;S.switchingLecture=false;$('playerStatus').textContent=e.message;toast(e.message)}
  renderPlayerQueue()
@@ -490,38 +490,55 @@ $('backToContent').onclick=leavePlayerToContent;
 document.querySelectorAll('[data-nav]').forEach(e=>e.onclick=()=>{const target=e.dataset.nav;if(target==='home'){const video=$('video');const lectureActive=!!S.activeLecture;const playing=lectureActive&&video&&!video.paused&&!video.ended;if(playing){persistLectureProgress(true);setScreen('player')}else{setScreen('home');renderHome()}return}setScreen(target);if(target==='all_batches'){if(S.key)searchBatches();else{$('allBatchList').innerHTML='<div class="empty">Connect your API key in Settings to search batches.</div>';$('batchPageInfo').textContent='API key required';$('nextBatchPage').disabled=true;$('prevBatchPage').disabled=true}}if(target==='my_batches')renderMyBatches();if(target==='downloads')refreshDownloads();if(target==='download_center')renderQueue()});
 function placeSidebarToggle(collapsed){const toggle=$('sidebarToggle');const target=collapsed?document.querySelector('.homeNavRow'):document.querySelector('.brand');if(target&&toggle.parentElement!==target){if(collapsed)target.insertBefore(toggle,target.firstChild);else target.appendChild(toggle)}toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');toggle.title=collapsed?'Expand sidebar':'Collapse sidebar'}$('sidebarToggle').onclick=()=>{const collapsed=document.body.classList.toggle('sidebar-collapsed');localStorage.setItem('abhi_pw_sidebar_collapsed',collapsed?'1':'0');placeSidebarToggle(collapsed)};const initiallyCollapsed=localStorage.getItem('abhi_pw_sidebar_collapsed')==='1';if(initiallyCollapsed)document.body.classList.add('sidebar-collapsed');placeSidebarToggle(initiallyCollapsed);$('openSettings').onclick=()=>{keyModal(false);setScreen('settings')};$('generate').onclick=generateKey;$('verify').onclick=verifyKey;$('apiKey').addEventListener('paste',()=>setTimeout(scheduleKeyVerification,0));$('apiKey').addEventListener('keydown',e=>{if(e.key==='Enter')verifyKey()});$('toggleApiKey').onclick=()=>{const field=$('apiKey'),show=field.type==='password';field.type=show?'text':'password';$('toggleApiKey').setAttribute('aria-label',show?'Hide API key':'Show API key');$('toggleApiKey').textContent=show?'Hide':'Show'};$('backBtn').onclick=back;$('batchSearch').oninput=()=>{const q=$('batchSearch').value.trim();$('clearBatchSearch').hidden=!q;clearTimeout(batchSearchTimer);batchSearchRun++;if(!q){$('allBatchList').innerHTML='<div class="empty">Start typing to search batches.</div>';return}const scheduledRun=batchSearchRun;$('allBatchList').innerHTML='<div class="empty batch-search-loading" role="status" aria-live="polite"><span class="batch-search-spinner" aria-hidden="true"></span><span>Searching batches</span><span class="batch-search-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>';batchSearchTimer=setTimeout(()=>{if(scheduledRun===batchSearchRun)searchBatches()},300)};$('clearBatchSearch').onclick=()=>{clearTimeout(batchSearchTimer);batchSearchRun++;$('batchSearch').value='';$('clearBatchSearch').hidden=true;S.batches=[];S.page=0;$('allBatchList').innerHTML='<div class="empty">Start typing to search batches.</div>';$('batchPageInfo').textContent='Type to search';$('nextBatchPage').disabled=true;$('batchSearch').focus()};$('batchSearch').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(batchSearchTimer);searchBatches()}};$('nextBatchPage').onclick=()=>{if(S.page<S.totalPages)searchBatches(false)};$('prevBatchPage').onclick=()=>{};$('addBatch').onclick=()=>{if(!S.key){keyModal(true);toast('Connect your API key first');return}$('manualBatchId').value='';$('addBatchStatus').textContent='';$('addBatchModal').classList.remove('hidden');setTimeout(()=>$('manualBatchId').focus(),0)};const closeAddBatch=()=>{$('addBatchModal').classList.add('hidden')};$('closeAddBatch').onclick=closeAddBatch;$('cancelAddBatch').onclick=closeAddBatch;$('addBatchModal').addEventListener('click',e=>{if(e.target===$('addBatchModal'))closeAddBatch()});async function submitAddBatch(){const id=$('manualBatchId').value.trim();if(!id){$('addBatchStatus').textContent='Enter a batch ID first.';$('manualBatchId').focus();return}if(!S.key){closeAddBatch();keyModal(true);return}const button=$('confirmAddBatch');if(button.disabled)return;button.disabled=true;button.textContent='Fetching…';$('addBatchStatus').textContent='Looking up batch…';try{const b=await fetchBatchDetails(id);const index=S.saved.findIndex(x=>String(x.id)===String(id));if(index>=0)S.saved[index]={...S.saved[index],...b};else S.saved=[...S.saved,b];saveSaved();renderMyBatches();closeAddBatch();toast(index>=0?'Batch details updated':'Added '+b.name+' to My batches')}catch(e){$('addBatchStatus').textContent='Could not add batch: '+(e.message||'Unknown error')}finally{button.disabled=false;button.textContent='Fetch batch'}}$('confirmAddBatch').onclick=submitAddBatch;$('manualBatchId').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitAddBatch()}else if(e.key==='Escape')closeAddBatch()};$('contentTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>loadContents(b.dataset.type));$('prevVideo').onclick=()=>{if(S.current<S.contents.length-1)playLecture(S.current+1)};$('nextVideo').onclick=()=>{if(S.current>0)playLecture(S.current-1)};$('speedRange').oninput=e=>{video.playbackRate=Number(e.target.value);syncPlayerUI()};const PLAYER_ICONS={play:'<svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>',volume:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>',mute:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'};
 const video=$('video'),playerBox=document.querySelector('.video');
+let videoPlayPromise=null;
+let playCommandId=0;
+function startVideoPlayback(){
+ if(!S.desiredPlaying||!video.currentSrc)return Promise.resolve(false);
+ if(!video.paused&&!video.ended)return Promise.resolve(true);
+ if(videoPlayPromise)return videoPlayPromise;
+ const command=playCommandId;
+ let result;
+ try{result=video.play()}catch(error){result=Promise.reject(error)}
+ const pending=Promise.resolve(result).then(()=>{
+  if(command!==playCommandId||!S.desiredPlaying){video.pause();return false}
+  return true;
+ }).catch(error=>{
+  if(command===playCommandId&&S.desiredPlaying){
+   playerBox.classList.remove('buffering','playing');
+   playerBox.classList.add('paused');
+   syncPlayerUI();
+   if(error?.name!=='AbortError')toast(error?.message||'Could not start video playback');
+  }
+  return false;
+ }).finally(()=>{
+  if(videoPlayPromise===pending)videoPlayPromise=null;
+  // If a newer Play intent arrived while an older play() request was settling,
+  // issue exactly one fresh request after the old one has released.
+  if(S.desiredPlaying&&video.paused&&!S.sourceLoading&&command!==playCommandId)startVideoPlayback();
+ });
+ videoPlayPromise=pending;
+ return pending;
+}
 function toggleVideoPlayback(){
- // Toggle the requested state, not the browser's delayed paused flag. This
- // keeps rapid taps reliable while play() is still resolving or buffering.
  S.desiredPlaying=!S.desiredPlaying;
- const intent=S.desiredPlaying;
- if(!intent){
+ if(!S.desiredPlaying){
+  playCommandId++;
   video.pause();
-  playerBox.classList.remove('buffering');
+  playerBox.classList.remove('buffering','playing');
   playerBox.classList.add('paused');
-  playerBox.classList.remove('playing');
   revealPlayerHud();
+  syncPlayerUI();
   return;
  }
  if(!video.currentSrc||S.sourceLoading){
-  playerBox.classList.add('buffering');
+  playerBox.classList.add('buffering','playing');
   playerBox.classList.remove('paused');
-  playerBox.classList.add('playing');
   revealPlayerHud();
   return;
  }
  playerBox.classList.add('buffering');
  revealPlayerHud();
- video.play().then(()=>{
-  if(!S.desiredPlaying)video.pause();
- }).catch(err=>{
-  if(!S.desiredPlaying)return;
-  S.desiredPlaying=false;
-  playerBox.classList.remove('buffering','playing');
-  playerBox.classList.add('paused');
-  syncPlayerUI();
-  if(err?.name!=='AbortError')toast(err?.message||'Could not start video playback');
- });
+ startVideoPlayback();
 }
 function fmtTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return '0:00';return formatWatchTime(seconds)}
 let hudTimer=null;
@@ -543,8 +560,8 @@ playerBox.addEventListener('click',e=>{
 });
 video.addEventListener('dblclick',e=>{const r=video.getBoundingClientRect();video.currentTime=Math.max(0,Math.min(video.duration||Infinity,video.currentTime+(e.clientX<r.left+r.width/2?-10:10)));revealPlayerHud();e.preventDefault()});
 video.addEventListener('play',()=>{if(!S.desiredPlaying){video.pause();return}playerBox.classList.remove('buffering');revealPlayerHud()});
-video.addEventListener('canplay',()=>{S.sourceLoading=false;if(S.desiredPlaying&&video.paused)video.play().catch(err=>{if(S.desiredPlaying){S.desiredPlaying=false;syncPlayerUI();if(err?.name!=='AbortError')toast(err?.message||'Could not start video playback')}});else if(!S.desiredPlaying&&!video.paused)video.pause()});
-video.addEventListener('pause',()=>{if(video.currentSrc&&!S.sourceLoading)S.desiredPlaying=false;clearTimeout(hudTimer);playerBox.classList.add('showHud')});
+video.addEventListener('canplay',()=>{S.sourceLoading=false;if(S.desiredPlaying&&video.paused)startVideoPlayback();else if(!S.desiredPlaying&&!video.paused)video.pause()});
+video.addEventListener('pause',()=>{clearTimeout(hudTimer);playerBox.classList.add('showHud');syncPlayerUI()});
 ['loadstart','waiting','stalled','seeking'].forEach(ev=>video.addEventListener(ev,()=>{if(video.currentSrc)playerBox.classList.add('buffering')}));['playing','canplay','canplaythrough','seeked','pause','ended','error'].forEach(ev=>video.addEventListener(ev,()=>playerBox.classList.remove('buffering')));
 document.addEventListener('keydown',e=>{
  if(S.screen!=='player'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
