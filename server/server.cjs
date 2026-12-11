@@ -32,7 +32,7 @@ function startServer(options = {}) {
           const stat = fs.statSync(target);
           if (!stat.isFile()) { res.writeHead(404); return res.end('Not found'); }
           const range = req.headers.range;
-          const match = range && /^bytes=(\\d+)-(\\d*)$/i.exec(range);
+          const match = range && /^bytes=(\d+)-(\d*)$/i.exec(range);
           if (range && !match) { res.writeHead(416, { 'content-range': 'bytes */' + stat.size }); return res.end(); }
           const start = match ? Number(match[1]) : 0;
           const end = match && match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
