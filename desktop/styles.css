@@ -754,3 +754,6 @@ body.sidebar-collapsed .homeNavRow .sidebarMenuBtn svg{transform:rotate(180deg)}
  touch-action:manipulation!important;
  -webkit-tap-highlight-color:transparent;
 }
+
+/* Keep the playback-speed popover anchored above its speed button. */
+#player .video .playerHud .speedMenu{position:absolute!important;right:0;bottom:46px;z-index:30!important}
