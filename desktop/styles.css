@@ -908,3 +908,9 @@ body.sidebar-collapsed .side .brand .sidebarMenuBtn{display:none!important}
 .downloadManagerToolbar button:disabled{opacity:.38;cursor:not-allowed}
 .downloadManagerToolbar .danger{color:#ff9292;border-color:rgba(255,120,120,.25)}
 @media(max-width:600px){.downloadManagerToolbar{gap:10px}.downloadManagerToolbar .actions{width:100%;display:flex}.downloadManagerToolbar .actions button{flex:1}.downloadManagerItem{gap:8px}.downloadManagerItem .itemMain{min-width:0}.downloadManagerItem .itemMain small{overflow-wrap:anywhere}}
+
+/* Settings lives in the left navigation; reclaim the old top-bar space */
+header{display:none!important}
+main>section{padding-top:22px}
+.side .settingsNav{margin-top:auto;margin-bottom:12px}
+.side .settingsNav .uiIcon{width:18px;height:18px;flex:0 0 18px}
