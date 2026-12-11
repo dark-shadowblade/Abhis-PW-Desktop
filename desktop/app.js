@@ -447,16 +447,31 @@ async function playDownloaded(d){
   S.type=stored.type||(stored.category==='DPP Videos'?'DppVideos':'videos');
   localStorage.setItem('abhi_pw_active_batch',JSON.stringify(S.batch));
 
-  // Do not call the online contents API to open a file already on this device.
+  // Load the chapter playlist when online, while keeping local-first playback
+  // for the downloaded lecture itself. If offline, retain a one-item fallback.
   const selected={id:String(contentId),title:stored.title||stored.filename||'Downloaded lecture',raw:{},thumb:stored.thumbnail||''};
-  S.contents=[selected];
-  S.current=0;
+  let playlist=[selected];
+  try{
+   const response=await api('/batch/'+enc(S.batch.id)+'/subject/'+enc(S.subject.id)+'/chapter/'+enc(S.chapter.id)+'/content?type='+enc(S.type));
+   const online=arr(response,['contents','content','videos','items','data'])
+    .map(raw=>({id:ident(raw),title:name(raw),raw,thumb:findImage(raw)})).filter(item=>item.id);
+   if(online.length){
+    const selectedIndex=online.findIndex(item=>String(item.id)===String(contentId));
+    if(selectedIndex>=0)playlist=online;
+   }
+  }catch(_error){
+   // The downloaded lecture remains playable without a network connection.
+  }
+  S.contents=playlist;
+  const selectedIndex=S.contents.findIndex(item=>String(item.id)===String(contentId));
+  S.current=selectedIndex>=0?selectedIndex:0;
+  const current=S.contents[S.current];
   const record=S.downloads.find(item=>String(item.path)===String(stored.path));
-  const localRecord={...stored,video:true,itemKey:itemKey(selected),contentId:selected.id,type:S.type};
+  const localRecord={...stored,video:true,itemKey:itemKey(current),contentId:current.id,type:S.type};
   if(record)Object.assign(record,localRecord);
   else S.downloads.unshift(localRecord);
   saveQueue();
-  await playLecture(0);
+  await playLecture(S.current);
  }catch(e){
   toast('Could not open downloaded lecture: '+(e.message||'Unknown error'));
  }
