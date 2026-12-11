@@ -354,3 +354,24 @@ button svg{flex-shrink:0}
 .downloadMaterialBtn.isDownloaded:hover{background:#174d37!important}
 .materialItem .itemMain{min-width:0}
 .materialItem .itemMain small{line-height:1.5}
+
+/* YouTube-style collapsible Study / Library navigation */
+.side{box-sizing:border-box;flex:0 0 252px;width:252px;min-width:252px;transition:width .22s ease,min-width .22s ease,flex-basis .22s ease,padding .22s ease}
+main{min-width:0;flex:1 1 auto}
+.sidebarMenuBtn{width:40px;height:40px;min-width:40px!important;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:50%!important;background:transparent!important;color:#e7eaf1!important;box-shadow:none!important;margin-right:14px}
+.sidebarMenuBtn:hover{background:rgba(255,255,255,.09)!important;transform:none!important}
+.sidebarMenuBtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+header{justify-content:flex-start;gap:8px}
+header .crumb{flex:1}
+header #keyBtn{margin-left:auto}
+body.sidebar-collapsed .side{flex-basis:76px;width:76px;min-width:76px;padding:22px 10px}
+body.sidebar-collapsed .side .brand{justify-content:center;padding:0 0 34px;gap:0}
+body.sidebar-collapsed .side .brandText,
+body.sidebar-collapsed .side .label,
+body.sidebar-collapsed .side .nav span,
+body.sidebar-collapsed .side .bottom p{display:none!important}
+body.sidebar-collapsed .side .nav{justify-content:center;text-align:center;padding:13px 0;gap:0;min-height:48px}
+body.sidebar-collapsed .side .nav .uiIcon{width:21px;height:21px;flex:0 0 21px}
+body.sidebar-collapsed .side .bottom .nav{margin-top:8px}
+body.sidebar-collapsed .side .mark{width:40px;height:40px}
+@media(max-width:680px){.sidebarMenuBtn{display:none!important}}
