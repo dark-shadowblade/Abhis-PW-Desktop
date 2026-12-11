@@ -1020,3 +1020,7 @@ main>section{padding-top:22px}
 .addBatchModal .modalClose{position:absolute;right:14px;top:12px;border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer}
 .addBatchActions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 .addBatchActions button{min-width:100px}
+
+
+/* Animated batch-search loading state */
+.batch-search-loading{display:flex;align-items:center;justify-content:center;gap:11px;min-height:112px;color:#c5bddf;border-style:solid}.batch-search-spinner{width:19px;height:19px;border:2px solid #51496f;border-top-color:#b8acff;border-right-color:#b8acff;border-radius:50%;animation:batchSearchSpin .75s linear infinite;flex:0 0 auto}.batch-search-dots{display:inline-flex;align-items:center;gap:4px;height:14px}.batch-search-dots i{display:block;width:4px;height:4px;border-radius:50%;background:#b8acff;opacity:.35;animation:batchSearchDot 1s ease-in-out infinite}.batch-search-dots i:nth-child(2){animation-delay:.16s}.batch-search-dots i:nth-child(3){animation-delay:.32s}@keyframes batchSearchSpin{to{transform:rotate(360deg)}}@keyframes batchSearchDot{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-4px);opacity:1}}
