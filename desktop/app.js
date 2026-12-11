@@ -344,9 +344,6 @@ function renderQueue(){
  document.querySelectorAll('[data-qcancel]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qcancel;const result=await window.studyDownloads?.cancel(id);if(result?.ok){S.queue=S.queue.filter(t=>String(t.id)!==id);saveQueue();renderQueue();processQueue()}});
  document.querySelectorAll('[data-qpause]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qpause;const result=await window.studyDownloads?.pause(id);if(result?.ok){const t=S.queue.find(x=>String(x.id)===id);if(t)t.status='Paused';saveQueue();renderQueue();processQueue()}});
  document.querySelectorAll('[data-qresume]').forEach(e=>e.onclick=async()=>{const id=e.dataset.qresume;const result=await window.studyDownloads?.resume(id);if(result?.ok){const t=S.queue.find(x=>String(x.id)===id);if(t)t.status='Downloading';saveQueue();renderQueue()}});
- const activeCount=S.queue.filter(t=>['Starting','Downloading','Paused'].includes(t.status)).length;
- const queuedCount=S.queue.filter(t=>t.status==='Queued').length;
- $('downloadCount').textContent=activeCount+' active · '+queuedCount+' queued';
 }
 async function refreshDownloads(){
  if(!window.studyDownloads)return;
