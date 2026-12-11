@@ -409,10 +409,8 @@ header{position:relative;justify-content:flex-start;gap:12px}
 .sidebarMenuBtn{flex:0 0 40px;margin:0 4px 0 0;align-self:center;position:relative;z-index:2}
 header .crumb{flex:1;min-width:0}
 header #keyBtn{margin-left:auto;flex:0 0 36px}
-/* Downloader activity count must remain a single-line badge inside its nav row */
-.side .nav[data-nav="download_center"]{display:flex;align-items:center;gap:12px}
-#downloadCount{float:none;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:0;max-width:100%;margin-left:auto;padding:4px 7px;border:1px solid rgba(169,154,255,.18);border-radius:999px;background:rgba(169,154,255,.10);color:#c9bdff;font-size:10px;line-height:1.15;font-weight:700;white-space:nowrap;overflow:visible}
-body.sidebar-collapsed #downloadCount{display:none!important}
+/* Downloader navigation: no activity-count badge */
+#downloadCount{display:none!important}
 @media(max-width:680px){header{gap:8px}.sidebarMenuBtn{display:grid!important}}
 
 /* Player control hit-area fix: keep HUD controls interactive in every playback state */
